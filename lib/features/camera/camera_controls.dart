@@ -58,12 +58,16 @@ class BottomControls extends StatelessWidget {
     required this.onShutter,
     required this.onSwitchCamera,
     this.armed = false,
+    this.leading,
   });
 
   final bool busy;
 
   /// True saat Mode Sendiri sedang berjalan: tombol jadi tombol batal.
   final bool armed;
+
+  /// Tombol di kiri tombol jepret, misalnya Analisis.
+  final Widget? leading;
   final bool canSwitch;
   final VoidCallback onShutter;
   final VoidCallback onSwitchCamera;
@@ -73,7 +77,7 @@ class BottomControls extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        const SizedBox(width: 48),
+        SizedBox(width: 48, child: leading),
         Semantics(
           button: true,
           label: armed ? 'Batalkan' : 'Ambil foto',

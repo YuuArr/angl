@@ -5,6 +5,8 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29"
         tools:replace="android:maxSdkVersion" />
+    <!-- Mengirim foto ke layanan analisis AI. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Hanya kamera, tanpa rekam suara. -->
     <uses-permission
         android:name="android.permission.RECORD_AUDIO"

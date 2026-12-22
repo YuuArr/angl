@@ -4,7 +4,7 @@ Angl adalah kamera dengan pelatih foto di dalamnya. Aplikasi ini membantu orang 
 belum terlatih menemukan sudut, komposisi, dan pose terbaik, baik saat memotret
 orang lain, memotret diri sendiri dengan tripod, maupun memotret pemandangan.
 
-> Status: **Tahap 3 — Mode Sendiri dengan panduan suara, hitung mundur, dan jepret beruntun.**
+> Status: **Tahap 4 — analisis foto dengan AI: skor estetika, saran, dan potongan otomatis.**
 > Rencana lengkap ada di [docs/SPEC.md](docs/SPEC.md).
 
 ## Fitur saat ini
@@ -25,6 +25,12 @@ orang lain, memotret diri sendiri dengan tripod, maupun memotret pemandangan.
   - hitung mundur 3, 5, atau 10 detik dengan suara ("Tiga, dua, satu")
   - jepret beruntun 3 foto, lalu hanya foto paling tajam yang disimpan
     (dinilai dengan variansi Laplacian)
+
+- **Analisis AI** (tombol ✨ di kiri tombol jepret): foto dinilai oleh
+  Google Gemini lewat server Angl. Hasilnya skor estetika 0–100, hal yang
+  sudah bagus, saran perbaikan per aturan fotografi, dan kotak potong
+  yang disarankan. Versi crop bisa langsung disimpan dalam resolusi penuh.
+  Butuh server, lihat [docs/DEPLOY.md](docs/DEPLOY.md)
 
 ### Cara kerja pencocokan pose
 
@@ -57,7 +63,7 @@ APK dibuat otomatis oleh GitHub Actions setiap ada commit ke `main`.
 | CI / build APK | GitHub Actions |
 | Deteksi pose | Google ML Kit Pose Detection (di HP, offline) |
 | Rencana: backend | Supabase (PostgreSQL, Auth, Storage) |
-| Rencana: AI analisis | Python FastAPI + Gemini API |
+| Layanan AI | Python FastAPI + Gemini API (`backend/`), deploy ke Render |
 
 ## Struktur kode
 
@@ -69,8 +75,10 @@ lib/
     ├── composition/                # Jenis garis bantu, geometri, painter
     ├── horizon/                    # Rumus kemiringan, stream sensor, widget
     ├── pose/                       # Kerangka, pencocokan, contoh pose, ML Kit
-    └── self_shoot/                 # Mode Sendiri: suara, hitung mundur, ketajaman
+    ├── self_shoot/                 # Mode Sendiri: suara, hitung mundur, ketajaman
+    └── analysis/                   # Klien API, layar hasil analisis AI
 test/                               # Unit test dan widget test
+backend/                            # Layanan analisis foto (FastAPI + Gemini)
 ```
 
 Logika murni (geometri garis, rumus horizon, pencocokan pose, jepret otomatis) dipisah dari widget supaya bisa diuji

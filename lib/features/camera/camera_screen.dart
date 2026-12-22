@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:angl/features/analysis/analysis_client.dart';
+import 'package:angl/features/analysis/analysis_screen.dart';
 import 'package:angl/features/camera/camera_controls.dart';
 import 'package:angl/features/camera/camera_mode.dart';
 import 'package:angl/features/camera/error_view.dart';
@@ -38,6 +40,7 @@ class _CameraScreenState extends State<CameraScreen>
   final Stream<HorizonReading?> _horizon = horizonStream().asBroadcastStream();
   late final PoseSession _pose = PoseSession(onAutoCapture: _onAutoCapture);
   final VoiceCoach _voice = VoiceCoach();
+  final AnalysisClient _analysisClient = AnalysisClient();
   late final SelfShootController _self = SelfShootController(
     takeBurst: () => _capture(count: _burstCount),
     speak: _voice.say,
@@ -200,6 +203,60 @@ class _CameraScreenState extends State<CameraScreen>
     if (message != null) _toast(message);
   }
 
+  /// Memotret satu foto sementara lalu membuka layar analisis AI.
+  Future<void> _openAnalysis() async {
+    if (!_analysisClient.isConfigured) {
+      await _showAiNotConfigured();
+      return;
+    }
+    final controller = _controller;
+    if (controller == null || _busy || _self.isBusy) return;
+    setState(() => _busy = true);
+    final resumePose = _pose.isRunning;
+    if (resumePose) await _pose.stop();
+    try {
+      final file = await controller.takePicture();
+      if (!mounted) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => AnalysisScreen(
+            photoPath: file.path,
+            client: _analysisClient,
+            initialMode: _mode == CameraMode.composition
+                ? AnalysisMode.landscape
+                : AnalysisMode.portrait,
+          ),
+        ),
+      );
+    } on CameraException catch (e) {
+      _toast('Gagal memotret (${e.code}).');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      if (resumePose && _mode.usesPose && _controller == controller) {
+        await _pose.start(controller);
+      }
+    }
+  }
+
+  Future<void> _showAiNotConfigured() => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Layanan AI belum diatur'),
+      content: const Text(
+        'Build ini belum terhubung ke server analisis. Ikuti panduan '
+        'docs/DEPLOY.md di repository untuk memasang server gratis, '
+        'lalu build ulang aplikasinya.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Mengerti'),
+        ),
+      ],
+    ),
+  );
+
   /// Memotret [count] kali dan menyimpan yang paling tajam.
   /// Mengembalikan kalimat hasil, atau null bila sedang sibuk.
   Future<String?> _capture({required int count}) async {
@@ -316,6 +373,17 @@ class _CameraScreenState extends State<CameraScreen>
                   canSwitch: _cameras.length > 1,
                   onShutter: _onShutter,
                   onSwitchCamera: _switchCamera,
+                  leading: IconButton(
+                    tooltip: 'Analisis dengan AI',
+                    onPressed: _busy || _self.isBusy
+                        ? null
+                        : () => unawaited(_openAnalysis()),
+                    icon: const Icon(
+                      Icons.auto_awesome,
+                      color: Colors.white,
+                      size: 28,
+                    ),
+                  ),
                 ),
               ),
             ),

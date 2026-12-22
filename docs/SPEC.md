@@ -36,7 +36,7 @@ Penguji awal: keluarga dan teman dekat (Android).
 ### Mode Pemandangan
 - Real-time: garis bantu, horizon, rasio langit dan tanah
 - Tombol "Analisis": AI memberi saran komposisi dan kotak crop
-- Info golden hour di lokasi pengguna
+- Info golden hour di lokasi pengguna (belum dibuat)
 
 ## 5. Aturan fotografi yang dipakai
 
@@ -75,8 +75,8 @@ Model AI besar tidak diunduh ke HP. Hanya model kecil ML Kit yang berjalan di HP
 | 1 | Kamera dasar, garis bantu, horizon, simpan ke galeri, CI build APK | Selesai (perlu uji di HP) |
 | 2 | Deteksi pose (ML Kit), skor kecocokan, jepret otomatis | Selesai (perlu uji di HP) |
 | 3 | Mode sendiri + panduan suara | Selesai (perlu uji di HP) |
-| 4 | Layanan AI: analisis pemandangan, skor estetika | Berikutnya |
-| 5 | Akun, koleksi pose, spot Bandung, versi web | |
+| 4 | Layanan AI: analisis pemandangan, skor estetika | Selesai (perlu server, lihat DEPLOY.md) |
+| 5 | Akun, koleksi pose, spot Bandung, versi web | Berikutnya |
 | 6 | Belajar, test lanjutan, video demo, rilis | |
 
 ## 8. Biaya
