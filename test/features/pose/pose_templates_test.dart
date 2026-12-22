@@ -37,4 +37,27 @@ void main() {
       }
     }
   });
+
+  test('mirrored template swaps sides and matches a mirrored person', () {
+    final t = poseTemplates.firstWhere((t) => t.id == 'melambai');
+    final mirrored = mirrorSkeleton(t.skeleton);
+
+    expect(mirrored[Joint.leftWrist]!.y, t.skeleton[Joint.rightWrist]!.y);
+    expect(mirrored.hipCenter, t.skeleton.hipCenter);
+    expect(matchPose(t.skeleton, mirrored).score, lessThan(95));
+    expect(
+      matchPose(mirrored, mirrorSkeleton(t.skeleton)).score,
+      closeTo(100, 0.001),
+    );
+  });
+
+  test('mirroring twice gives the original pose back', () {
+    final s = poseTemplates.first.skeleton;
+    final back = mirrorSkeleton(mirrorSkeleton(s));
+
+    for (final j in s.joints.keys) {
+      expect(back[j]!.x, closeTo(s[j]!.x, 1e-9));
+      expect(back[j]!.y, closeTo(s[j]!.y, 1e-9));
+    }
+  });
 }

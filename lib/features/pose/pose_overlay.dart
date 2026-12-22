@@ -38,7 +38,7 @@ class PoseOverlay extends StatelessWidget {
                 CustomPaint(
                   painter: _PosePainter(
                     ghost: placeTemplate(
-                      session.template.skeleton,
+                      session.targetSkeleton,
                       session.live,
                       size,
                     ),

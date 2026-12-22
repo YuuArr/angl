@@ -36,12 +36,17 @@ class PosePanel extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              TextButton.icon(
+              IconButton(
+                tooltip: 'Tentang pose ini',
                 onPressed: () => _showTip(context),
                 icon: const Icon(Icons.info_outline, color: Colors.white),
-                label: const Text(
-                  'Tentang pose',
-                  style: TextStyle(color: Colors.white),
+              ),
+              IconButton(
+                tooltip: 'Balik kiri-kanan',
+                onPressed: session.toggleMirror,
+                icon: Icon(
+                  Icons.flip,
+                  color: session.mirrored ? Colors.amber : Colors.white,
                 ),
               ),
               const SizedBox(width: 8),

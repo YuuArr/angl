@@ -33,12 +33,19 @@ class PoseSession extends ChangeNotifier {
   PoseTemplate template = poseTemplates.first;
   bool autoCapture = true;
 
+  /// Contoh pose dicerminkan, untuk melakukannya dengan sisi tubuh lain.
+  bool mirrored = false;
+
   Skeleton? live;
   Size? imageSize;
   PoseMatch? match;
   String? error;
 
   bool get isRunning => _controller != null;
+
+  /// Contoh pose yang sedang dipakai, sudah dicerminkan bila perlu.
+  Skeleton get targetSkeleton =>
+      mirrored ? mirrorSkeleton(template.skeleton) : template.skeleton;
   double get progress => autoCapture ? _shutter.progress : 0;
 
   Future<void> start(CameraController controller) async {
@@ -71,6 +78,11 @@ class PoseSession extends ChangeNotifier {
 
   void selectTemplate(PoseTemplate t) {
     template = t;
+    _notify();
+  }
+
+  void toggleMirror() {
+    mirrored = !mirrored;
     _notify();
   }
 
@@ -116,7 +128,7 @@ class PoseSession extends ChangeNotifier {
     final current = live;
     match = current == null
         ? const PoseMatch(score: null, hint: PoseHint.showWholeBody)
-        : matchPose(current, template.skeleton, usesLegs: template.usesLegs);
+        : matchPose(current, targetSkeleton, usesLegs: template.usesLegs);
     final fire = _shutter.update(match?.score, DateTime.now());
     if (fire && autoCapture) onAutoCapture();
   }

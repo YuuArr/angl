@@ -16,7 +16,8 @@ orang lain, memotret diri sendiri dengan tripod, maupun memotret pemandangan.
   berubah hijau saat HP lurus, bekerja dalam posisi tegak maupun menyamping
 - **Mode Pose:** pilih contoh pose (7 pose bawaan), bayangan pose menempel di
   badan orang yang difoto, skor kecocokan 0–100%, dan saran seperti
-  "Angkat lengan kanan" atau "Tekuk lutut kiri"
+  "Angkat lengan kanan" atau "Tekuk lutut kiri". Tombol balik membuat pose
+  bisa dilakukan dengan sisi tubuh yang lain
 - **Jepret otomatis** saat skor di atas 90% selama 0,8 detik
 
 ### Cara kerja pencocokan pose

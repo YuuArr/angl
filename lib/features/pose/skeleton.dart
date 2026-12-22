@@ -79,3 +79,29 @@ class Skeleton {
     return Point((pa.x + pb.x) / 2, (pa.y + pb.y) / 2);
   }
 }
+
+const Map<Joint, Joint> _oppositeSide = {
+  Joint.nose: Joint.nose,
+  Joint.leftShoulder: Joint.rightShoulder,
+  Joint.rightShoulder: Joint.leftShoulder,
+  Joint.leftElbow: Joint.rightElbow,
+  Joint.rightElbow: Joint.leftElbow,
+  Joint.leftWrist: Joint.rightWrist,
+  Joint.rightWrist: Joint.leftWrist,
+  Joint.leftHip: Joint.rightHip,
+  Joint.rightHip: Joint.leftHip,
+  Joint.leftKnee: Joint.rightKnee,
+  Joint.rightKnee: Joint.leftKnee,
+  Joint.leftAnkle: Joint.rightAnkle,
+  Joint.rightAnkle: Joint.leftAnkle,
+};
+
+/// Pose yang sama dengan sisi kiri dan kanan ditukar,
+/// dicerminkan terhadap garis tengah pinggul.
+Skeleton mirrorSkeleton(Skeleton s) {
+  final axis = s.hipCenter?.x ?? 0;
+  return Skeleton({
+    for (final MapEntry(key: j, value: p) in s.joints.entries)
+      _oppositeSide[j]!: Point(2 * axis - p.x, p.y),
+  });
+}
