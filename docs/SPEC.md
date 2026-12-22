@@ -81,7 +81,7 @@ Model AI besar tidak diunduh ke HP. Hanya model kecil ML Kit yang berjalan di HP
 
 ## 8. Biaya
 
-Target Rp0: Flutter, ML Kit, Supabase paket gratis, Render/Hugging Face Spaces
+Target Rp0: Flutter, ML Kit, Supabase paket gratis, Vercel Hobby
 paket gratis, Gemini paket gratis, distribusi APK lewat GitHub Releases.
 Batas paket gratis dicek ulang saat tiap layanan mulai dipakai.
 

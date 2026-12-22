@@ -13,4 +13,4 @@ RUN useradd --create-home --uid 1000 angl
 USER angl
 
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn app.main:create_app --factory --host 0.0.0.0 --port ${PORT} --proxy-headers"]
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers"]

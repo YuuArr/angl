@@ -46,7 +46,7 @@ Semua respons memakai amplop yang sama:
 | `RATE_PER_MINUTE` | Tidak | `10` |
 | `MAX_UPLOAD_BYTES` | Tidak | `8388608` |
 | `MAX_IMAGE_SIDE` | Tidak | `1024` |
-| `TRUST_FORWARDED_FOR` | Tidak | kosong; isi `1` di belakang proxy seperti Render |
+| `TRUST_FORWARDED_FOR` | Tidak | kosong; isi `1` di belakang proxy seperti Vercel |
 | `CORS_ORIGINS` | Tidak | kosong; daftar dipisah koma untuk versi web |
 | `AI_TIMEOUT_SECONDS` | Tidak | `30` |
 
@@ -58,4 +58,8 @@ python -m pytest -q
 ```
 
 Test memakai analyzer palsu, jadi tidak butuh kunci API atau internet.
+
+`app.main:app` adalah titik masuk untuk Vercel dan uvicorn. Bila
+`GEMINI_API_KEY` kosong, server tetap hidup dan setiap permintaan menjawab
+503 dengan penjelasan apa yang kurang.
 Panduan pemasangan ada di [../docs/DEPLOY.md](../docs/DEPLOY.md).

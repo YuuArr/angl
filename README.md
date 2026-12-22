@@ -63,7 +63,7 @@ APK dibuat otomatis oleh GitHub Actions setiap ada commit ke `main`.
 | CI / build APK | GitHub Actions |
 | Deteksi pose | Google ML Kit Pose Detection (di HP, offline) |
 | Rencana: backend | Supabase (PostgreSQL, Auth, Storage) |
-| Layanan AI | Python FastAPI + Gemini API (`backend/`), deploy ke Render |
+| Layanan AI | Python FastAPI + Gemini API (`backend/`), deploy ke Vercel |
 
 ## Struktur kode
 

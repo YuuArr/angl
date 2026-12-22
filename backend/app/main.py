@@ -97,3 +97,27 @@ def create_app(settings: Settings | None = None, analyzer: Analyzer | None = Non
         return ApiResponse(success=True, data=result.model_dump()).model_dump()
 
     return app
+
+
+def _unconfigured_app(reason: str) -> FastAPI:
+    """Aplikasi pengganti saat pengaturan belum lengkap: server tetap hidup
+    dan setiap permintaan menjelaskan apa yang kurang."""
+    app = FastAPI(title="Angl Photo Analysis (belum diatur)")
+
+    @app.api_route("/{path:path}", methods=["GET", "POST"])
+    async def _not_ready(path: str) -> JSONResponse:
+        return _fail(503, f"Server belum diatur: {reason}")
+
+    return app
+
+
+def _default_app() -> FastAPI:
+    try:
+        return create_app()
+    except (RuntimeError, ValueError) as e:
+        log.error("Angl API not configured: %s", e)
+        return _unconfigured_app(str(e))
+
+
+# Titik masuk untuk Vercel dan `uvicorn app.main:app`.
+app = _default_app()
