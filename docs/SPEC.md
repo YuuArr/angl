@@ -72,8 +72,8 @@ Model AI besar tidak diunduh ke HP. Hanya model kecil ML Kit yang berjalan di HP
 | Tahap | Isi | Status |
 |---|---|---|
 | 1 | Kamera dasar, garis bantu, horizon, simpan ke galeri, CI build APK | Selesai (perlu uji di HP) |
-| 2 | Deteksi pose (ML Kit), skor kecocokan, jepret otomatis | Berikutnya |
-| 3 | Mode sendiri + panduan suara | |
+| 2 | Deteksi pose (ML Kit), skor kecocokan, jepret otomatis | Selesai (perlu uji di HP) |
+| 3 | Mode sendiri + panduan suara | Berikutnya |
 | 4 | Layanan AI: analisis pemandangan, skor estetika | |
 | 5 | Akun, koleksi pose, spot Bandung, versi web | |
 | 6 | Belajar, test lanjutan, video demo, rilis | |

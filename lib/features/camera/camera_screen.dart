@@ -1,15 +1,22 @@
 import 'dart:async';
 
-import 'package:camera/camera.dart';
-import 'package:gal/gal.dart';
-import 'package:material_ui/material_ui.dart';
-
+import 'package:angl/features/camera/camera_controls.dart';
+import 'package:angl/features/camera/camera_mode.dart';
+import 'package:angl/features/camera/error_view.dart';
 import 'package:angl/features/composition/grid_overlay.dart';
 import 'package:angl/features/composition/grid_type.dart';
 import 'package:angl/features/horizon/horizon_level.dart';
 import 'package:angl/features/horizon/horizon_math.dart';
 import 'package:angl/features/horizon/horizon_stream.dart';
-import 'package:angl/features/camera/camera_controls.dart';
+import 'package:angl/features/pose/pose_overlay.dart';
+import 'package:angl/features/pose/pose_panel.dart';
+import 'package:angl/features/pose/pose_session.dart';
+import 'package:angl/features/pose/pose_templates.dart';
+import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:gal/gal.dart';
+import 'package:material_ui/material_ui.dart';
 
 const String _albumName = 'Angl';
 
@@ -23,12 +30,14 @@ class CameraScreen extends StatefulWidget {
 class _CameraScreenState extends State<CameraScreen>
     with WidgetsBindingObserver {
   final Stream<HorizonReading?> _horizon = horizonStream().asBroadcastStream();
+  late final PoseSession _pose = PoseSession(onAutoCapture: _onAutoCapture);
 
   List<CameraDescription> _cameras = const [];
   int _cameraIndex = 0;
   CameraController? _controller;
   String? _error;
   bool _busy = false;
+  CameraMode _mode = CameraMode.composition;
   GridType _grid = GridType.thirds;
   bool _showHorizon = true;
 
@@ -42,7 +51,10 @@ class _CameraScreenState extends State<CameraScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    unawaited(_controller?.dispose());
+    final controller = _controller;
+    _controller = null;
+    unawaited(_pose.stop().then((_) => controller?.dispose()));
+    _pose.dispose();
     super.dispose();
   }
 
@@ -50,10 +62,7 @@ class _CameraScreenState extends State<CameraScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (_cameras.isEmpty) return;
     if (state == AppLifecycleState.inactive) {
-      final controller = _controller;
-      if (controller == null) return;
-      setState(() => _controller = null);
-      unawaited(controller.dispose());
+      unawaited(_closeCamera());
     } else if (state == AppLifecycleState.resumed && _controller == null) {
       unawaited(_openCamera());
     }
@@ -73,18 +82,26 @@ class _CameraScreenState extends State<CameraScreen>
     await _openCamera();
   }
 
+  Future<void> _closeCamera() async {
+    final controller = _controller;
+    if (controller == null) return;
+    if (mounted) setState(() => _controller = null);
+    await _pose.stop();
+    await controller.dispose();
+  }
+
   Future<void> _openCamera() async {
-    final old = _controller;
+    await _closeCamera();
     final controller = CameraController(
       _cameras[_cameraIndex],
       ResolutionPreset.max,
       enableAudio: false,
+      // Format satu plane yang bisa langsung dibaca ML Kit.
+      imageFormatGroup: defaultTargetPlatform == TargetPlatform.iOS
+          ? ImageFormatGroup.bgra8888
+          : ImageFormatGroup.nv21,
     );
-    setState(() {
-      _controller = null;
-      _error = null;
-    });
-    await old?.dispose();
+    if (mounted) setState(() => _error = null);
     try {
       await controller.initialize();
     } on CameraException catch (e) {
@@ -101,16 +118,37 @@ class _CameraScreenState extends State<CameraScreen>
       return;
     }
     setState(() => _controller = controller);
+    if (_mode == CameraMode.pose) await _pose.start(controller);
   }
 
   void _setError(String message) {
     if (mounted) setState(() => _error = message);
   }
 
+  Future<void> _setMode(CameraMode mode) async {
+    if (mode == _mode) return;
+    setState(() => _mode = mode);
+    final controller = _controller;
+    if (controller == null) return;
+    if (mode == CameraMode.pose) {
+      await _pose.start(controller);
+    } else {
+      await _pose.stop();
+    }
+  }
+
+  void _onAutoCapture() {
+    unawaited(HapticFeedback.mediumImpact());
+    unawaited(_takePicture());
+  }
+
   Future<void> _takePicture() async {
     final controller = _controller;
     if (controller == null || _busy) return;
     setState(() => _busy = true);
+    // Stream frame harus berhenti sebelum memotret.
+    final resumePose = _pose.isRunning;
+    if (resumePose) await _pose.stop();
     try {
       final file = await controller.takePicture();
       await Gal.putImage(file.path, album: _albumName);
@@ -121,6 +159,9 @@ class _CameraScreenState extends State<CameraScreen>
       _toast('Foto gagal disimpan: ${e.type.message}');
     } finally {
       if (mounted) setState(() => _busy = false);
+      if (resumePose && _mode == CameraMode.pose && _controller == controller) {
+        await _pose.start(controller);
+      }
     }
   }
 
@@ -176,12 +217,29 @@ class _CameraScreenState extends State<CameraScreen>
               ),
             ),
             Expanded(child: Center(child: _buildPreview())),
+            if (_mode == CameraMode.pose)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: PosePanel(session: _pose, templates: poseTemplates),
+              ),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 20),
+              padding: const EdgeInsets.only(top: 8),
+              child: SegmentedButton<CameraMode>(
+                segments: [
+                  for (final m in CameraMode.values)
+                    ButtonSegment(value: m, label: Text(m.label)),
+                ],
+                selected: {_mode},
+                showSelectedIcon: false,
+                onSelectionChanged: (s) => unawaited(_setMode(s.first)),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
               child: BottomControls(
                 busy: _busy || _controller == null,
                 canSwitch: _cameras.length > 1,
-                onShutter: _takePicture,
+                onShutter: () => unawaited(_takePicture()),
                 onSwitchCamera: _switchCamera,
               ),
             ),
@@ -193,7 +251,7 @@ class _CameraScreenState extends State<CameraScreen>
 
   Widget _buildPreview() {
     final error = _error;
-    if (error != null) return _ErrorView(message: error, onRetry: _start);
+    if (error != null) return CameraErrorView(message: error, onRetry: _start);
 
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) {
@@ -206,34 +264,7 @@ class _CameraScreenState extends State<CameraScreen>
         children: [
           GridOverlay(type: _grid),
           if (_showHorizon) HorizonLevel(readings: _horizon),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.no_photography, color: Colors.white70, size: 48),
-          const SizedBox(height: 16),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white),
-          ),
-          const SizedBox(height: 16),
-          FilledButton(onPressed: onRetry, child: const Text('Coba lagi')),
+          if (_mode == CameraMode.pose) PoseOverlay(session: _pose),
         ],
       ),
     );
