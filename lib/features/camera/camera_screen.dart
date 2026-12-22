@@ -3,22 +3,25 @@ import 'dart:async';
 import 'package:angl/features/camera/camera_controls.dart';
 import 'package:angl/features/camera/camera_mode.dart';
 import 'package:angl/features/camera/error_view.dart';
+import 'package:angl/features/camera/photo_capture.dart';
 import 'package:angl/features/composition/grid_overlay.dart';
 import 'package:angl/features/composition/grid_type.dart';
 import 'package:angl/features/horizon/horizon_level.dart';
 import 'package:angl/features/horizon/horizon_math.dart';
 import 'package:angl/features/horizon/horizon_stream.dart';
+import 'package:angl/features/pose/pose_hint_text.dart';
 import 'package:angl/features/pose/pose_overlay.dart';
 import 'package:angl/features/pose/pose_panel.dart';
 import 'package:angl/features/pose/pose_session.dart';
 import 'package:angl/features/pose/pose_templates.dart';
+import 'package:angl/features/self_shoot/self_panel.dart';
+import 'package:angl/features/self_shoot/self_shoot_controller.dart';
+import 'package:angl/features/self_shoot/voice_coach.dart';
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:gal/gal.dart';
+import 'package:gal/gal.dart' show GalException;
 import 'package:material_ui/material_ui.dart';
-
-const String _albumName = 'Angl';
 
 class CameraScreen extends StatefulWidget {
   const CameraScreen({super.key});
@@ -27,10 +30,18 @@ class CameraScreen extends StatefulWidget {
   State<CameraScreen> createState() => _CameraScreenState();
 }
 
+/// Jumlah foto per jepretan di Mode Sendiri.
+const int _burstCount = 3;
+
 class _CameraScreenState extends State<CameraScreen>
     with WidgetsBindingObserver {
   final Stream<HorizonReading?> _horizon = horizonStream().asBroadcastStream();
   late final PoseSession _pose = PoseSession(onAutoCapture: _onAutoCapture);
+  final VoiceCoach _voice = VoiceCoach();
+  late final SelfShootController _self = SelfShootController(
+    takeBurst: () => _capture(count: _burstCount),
+    speak: _voice.say,
+  );
 
   List<CameraDescription> _cameras = const [];
   int _cameraIndex = 0;
@@ -45,6 +56,8 @@ class _CameraScreenState extends State<CameraScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _pose.addListener(_coachPose);
+    unawaited(_voice.init());
     unawaited(_start());
   }
 
@@ -54,7 +67,10 @@ class _CameraScreenState extends State<CameraScreen>
     final controller = _controller;
     _controller = null;
     unawaited(_pose.stop().then((_) => controller?.dispose()));
+    _pose.removeListener(_coachPose);
     _pose.dispose();
+    _self.dispose();
+    unawaited(_voice.stop());
     super.dispose();
   }
 
@@ -86,6 +102,7 @@ class _CameraScreenState extends State<CameraScreen>
     final controller = _controller;
     if (controller == null) return;
     if (mounted) setState(() => _controller = null);
+    _self.cancel();
     await _pose.stop();
     await controller.dispose();
   }
@@ -118,7 +135,7 @@ class _CameraScreenState extends State<CameraScreen>
       return;
     }
     setState(() => _controller = controller);
-    if (_mode == CameraMode.pose) await _pose.start(controller);
+    if (_mode.usesPose) await _pose.start(controller);
   }
 
   void _setError(String message) {
@@ -127,10 +144,21 @@ class _CameraScreenState extends State<CameraScreen>
 
   Future<void> _setMode(CameraMode mode) async {
     if (mode == _mode) return;
+    _self.cancel();
     setState(() => _mode = mode);
+    // Di Mode Sendiri, pose yang cocok memicu hitung mundur.
+    if (mode == CameraMode.self && !_pose.autoCapture) {
+      _pose.toggleAutoCapture();
+    }
+    if (mode == CameraMode.self && _voice.enabled && !_voice.hasIndonesian) {
+      _toast(
+        'Suara Bahasa Indonesia belum terpasang. Pasang lewat Pengaturan > '
+        'Text-to-speech, atau panduan memakai suara bawaan.',
+      );
+    }
     final controller = _controller;
     if (controller == null) return;
-    if (mode == CameraMode.pose) {
+    if (mode.usesPose) {
       await _pose.start(controller);
     } else {
       await _pose.stop();
@@ -138,28 +166,58 @@ class _CameraScreenState extends State<CameraScreen>
   }
 
   void _onAutoCapture() {
-    unawaited(HapticFeedback.mediumImpact());
-    unawaited(_takePicture());
+    switch (_mode) {
+      case CameraMode.pose:
+        unawaited(HapticFeedback.mediumImpact());
+        unawaited(_takePicture());
+      case CameraMode.self:
+        _self.onPoseMatched();
+      case CameraMode.composition:
+        break;
+    }
+  }
+
+  /// Membacakan saran pose selama Mode Sendiri menunggu pose cocok.
+  void _coachPose() {
+    final match = _pose.match;
+    if (_mode != CameraMode.self || match == null) return;
+    if (_self.phase != SelfShootPhase.waitingForPose) return;
+    _voice.say(poseHintText(match));
+  }
+
+  void _onShutter() {
+    if (_mode != CameraMode.self) {
+      unawaited(_takePicture());
+    } else if (_self.isBusy) {
+      _self.cancel();
+    } else {
+      _self.start();
+    }
   }
 
   Future<void> _takePicture() async {
+    final message = await _capture(count: 1);
+    if (message != null) _toast(message);
+  }
+
+  /// Memotret [count] kali dan menyimpan yang paling tajam.
+  /// Mengembalikan kalimat hasil, atau null bila sedang sibuk.
+  Future<String?> _capture({required int count}) async {
     final controller = _controller;
-    if (controller == null || _busy) return;
+    if (controller == null || _busy) return null;
     setState(() => _busy = true);
     // Stream frame harus berhenti sebelum memotret.
     final resumePose = _pose.isRunning;
     if (resumePose) await _pose.stop();
     try {
-      final file = await controller.takePicture();
-      await Gal.putImage(file.path, album: _albumName);
-      _toast('Tersimpan di galeri (album $_albumName).');
+      return await captureBest(controller, count: count);
     } on CameraException catch (e) {
-      _toast('Gagal memotret (${e.code}).');
+      return 'Gagal memotret (${e.code}).';
     } on GalException catch (e) {
-      _toast('Foto gagal disimpan: ${e.type.message}');
+      return 'Foto gagal disimpan: ${e.type.message}';
     } finally {
       if (mounted) setState(() => _busy = false);
-      if (resumePose && _mode == CameraMode.pose && _controller == controller) {
+      if (resumePose && _mode.usesPose && _controller == controller) {
         await _pose.start(controller);
       }
     }
@@ -217,10 +275,24 @@ class _CameraScreenState extends State<CameraScreen>
               ),
             ),
             Expanded(child: Center(child: _buildPreview())),
-            if (_mode == CameraMode.pose)
+            if (_mode == CameraMode.self)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: PosePanel(session: _pose, templates: poseTemplates),
+                child: SelfPanel(
+                  controller: _self,
+                  voiceOn: _voice.enabled,
+                  onToggleVoice: () =>
+                      setState(() => _voice.enabled = !_voice.enabled),
+                ),
+              ),
+            if (_mode.usesPose)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: PosePanel(
+                  session: _pose,
+                  templates: poseTemplates,
+                  showAutoCapture: _mode == CameraMode.pose,
+                ),
               ),
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -236,11 +308,15 @@ class _CameraScreenState extends State<CameraScreen>
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
-              child: BottomControls(
-                busy: _busy || _controller == null,
-                canSwitch: _cameras.length > 1,
-                onShutter: () => unawaited(_takePicture()),
-                onSwitchCamera: _switchCamera,
+              child: ListenableBuilder(
+                listenable: _self,
+                builder: (context, _) => BottomControls(
+                  busy: _busy || _controller == null,
+                  armed: _mode == CameraMode.self && _self.isBusy,
+                  canSwitch: _cameras.length > 1,
+                  onShutter: _onShutter,
+                  onSwitchCamera: _switchCamera,
+                ),
               ),
             ),
           ],
@@ -264,7 +340,8 @@ class _CameraScreenState extends State<CameraScreen>
         children: [
           GridOverlay(type: _grid),
           if (_showHorizon) HorizonLevel(readings: _horizon),
-          if (_mode == CameraMode.pose) PoseOverlay(session: _pose),
+          if (_mode.usesPose) PoseOverlay(session: _pose),
+          if (_mode == CameraMode.self) SelfStatusOverlay(controller: _self),
         ],
       ),
     );

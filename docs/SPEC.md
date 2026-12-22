@@ -30,7 +30,8 @@ Penguji awal: keluarga dan teman dekat (Android).
 ### Mode Sendiri (selfie / tripod)
 - Panduan di layar untuk kamera depan
 - Panduan suara untuk kamera belakang di tripod
-- Jepret otomatis saat pose cocok, jepret beruntun, pilih foto terbaik
+- Jepret otomatis saat pose cocok, jepret beruntun, pilih foto paling tajam
+  (pemeriksaan mata terbuka belum ada; butuh deteksi wajah)
 
 ### Mode Pemandangan
 - Real-time: garis bantu, horizon, rasio langit dan tanah
@@ -73,8 +74,8 @@ Model AI besar tidak diunduh ke HP. Hanya model kecil ML Kit yang berjalan di HP
 |---|---|---|
 | 1 | Kamera dasar, garis bantu, horizon, simpan ke galeri, CI build APK | Selesai (perlu uji di HP) |
 | 2 | Deteksi pose (ML Kit), skor kecocokan, jepret otomatis | Selesai (perlu uji di HP) |
-| 3 | Mode sendiri + panduan suara | Berikutnya |
-| 4 | Layanan AI: analisis pemandangan, skor estetika | |
+| 3 | Mode sendiri + panduan suara | Selesai (perlu uji di HP) |
+| 4 | Layanan AI: analisis pemandangan, skor estetika | Berikutnya |
 | 5 | Akun, koleksi pose, spot Bandung, versi web | |
 | 6 | Belajar, test lanjutan, video demo, rilis | |
 

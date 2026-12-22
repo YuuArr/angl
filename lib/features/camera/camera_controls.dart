@@ -57,9 +57,13 @@ class BottomControls extends StatelessWidget {
     required this.canSwitch,
     required this.onShutter,
     required this.onSwitchCamera,
+    this.armed = false,
   });
 
   final bool busy;
+
+  /// True saat Mode Sendiri sedang berjalan: tombol jadi tombol batal.
+  final bool armed;
   final bool canSwitch;
   final VoidCallback onShutter;
   final VoidCallback onSwitchCamera;
@@ -72,7 +76,7 @@ class BottomControls extends StatelessWidget {
         const SizedBox(width: 48),
         Semantics(
           button: true,
-          label: 'Ambil foto',
+          label: armed ? 'Batalkan' : 'Ambil foto',
           child: GestureDetector(
             onTap: busy ? null : onShutter,
             child: AnimatedContainer(
@@ -84,12 +88,15 @@ class BottomControls extends StatelessWidget {
                 border: Border.all(color: Colors.white, width: 4),
                 color: busy ? Colors.white54 : Colors.white24,
               ),
+              child: armed
+                  ? const Icon(Icons.stop, color: Colors.white, size: 36)
+                  : null,
             ),
           ),
         ),
         IconButton(
           tooltip: 'Ganti kamera',
-          onPressed: canSwitch && !busy ? onSwitchCamera : null,
+          onPressed: canSwitch && !busy && !armed ? onSwitchCamera : null,
           icon: const Icon(Icons.cameraswitch, color: Colors.white, size: 30),
         ),
       ],

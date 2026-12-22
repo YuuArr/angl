@@ -4,7 +4,7 @@ Angl adalah kamera dengan pelatih foto di dalamnya. Aplikasi ini membantu orang 
 belum terlatih menemukan sudut, komposisi, dan pose terbaik, baik saat memotret
 orang lain, memotret diri sendiri dengan tripod, maupun memotret pemandangan.
 
-> Status: **Tahap 2 — pemandu pose dengan skor kecocokan dan jepret otomatis.**
+> Status: **Tahap 3 — Mode Sendiri dengan panduan suara, hitung mundur, dan jepret beruntun.**
 > Rencana lengkap ada di [docs/SPEC.md](docs/SPEC.md).
 
 ## Fitur saat ini
@@ -19,6 +19,12 @@ orang lain, memotret diri sendiri dengan tripod, maupun memotret pemandangan.
   "Angkat lengan kanan" atau "Tekuk lutut kiri". Tombol balik membuat pose
   bisa dilakukan dengan sisi tubuh yang lain
 - **Jepret otomatis** saat skor di atas 90% selama 0,8 detik
+- **Mode Sendiri** untuk selfie atau HP di tripod:
+  - saran pose dibacakan dengan suara Bahasa Indonesia, jadi layar tidak perlu dilihat
+  - pilihan "Tunggu pose": hitung mundur baru mulai setelah pose cocok
+  - hitung mundur 3, 5, atau 10 detik dengan suara ("Tiga, dua, satu")
+  - jepret beruntun 3 foto, lalu hanya foto paling tajam yang disimpan
+    (dinilai dengan variansi Laplacian)
 
 ### Cara kerja pencocokan pose
 
@@ -46,6 +52,8 @@ APK dibuat otomatis oleh GitHub Actions setiap ada commit ke `main`.
 | Kamera | `camera` |
 | Sensor kemiringan | `sensors_plus` |
 | Simpan ke galeri | `gal` |
+| Suara panduan | `flutter_tts` |
+| Nilai ketajaman foto | `image` (variansi Laplacian, di isolate) |
 | CI / build APK | GitHub Actions |
 | Deteksi pose | Google ML Kit Pose Detection (di HP, offline) |
 | Rencana: backend | Supabase (PostgreSQL, Auth, Storage) |
@@ -60,7 +68,8 @@ lib/
     ├── camera/                     # Layar kamera dan tombol-tombolnya
     ├── composition/                # Jenis garis bantu, geometri, painter
     ├── horizon/                    # Rumus kemiringan, stream sensor, widget
-    └── pose/                       # Kerangka, pencocokan, contoh pose, ML Kit
+    ├── pose/                       # Kerangka, pencocokan, contoh pose, ML Kit
+    └── self_shoot/                 # Mode Sendiri: suara, hitung mundur, ketajaman
 test/                               # Unit test dan widget test
 ```
 

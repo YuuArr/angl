@@ -4,10 +4,18 @@ import 'package:material_ui/material_ui.dart';
 
 /// Pilihan contoh pose, jepret otomatis, dan penjelasan pose.
 class PosePanel extends StatelessWidget {
-  const PosePanel({super.key, required this.session, required this.templates});
+  const PosePanel({
+    super.key,
+    required this.session,
+    required this.templates,
+    this.showAutoCapture = true,
+  });
 
   final PoseSession session;
   final List<PoseTemplate> templates;
+
+  /// False di Mode Sendiri, karena pose cocok memicu hitung mundur.
+  final bool showAutoCapture;
 
   @override
   Widget build(BuildContext context) {
@@ -49,15 +57,17 @@ class PosePanel extends StatelessWidget {
                   color: session.mirrored ? Colors.amber : Colors.white,
                 ),
               ),
-              const SizedBox(width: 8),
-              Text(
-                'Jepret otomatis',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.9)),
-              ),
-              Switch(
-                value: session.autoCapture,
-                onChanged: (_) => session.toggleAutoCapture(),
-              ),
+              if (showAutoCapture) ...[
+                const SizedBox(width: 8),
+                Text(
+                  'Jepret otomatis',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.9)),
+                ),
+                Switch(
+                  value: session.autoCapture,
+                  onChanged: (_) => session.toggleAutoCapture(),
+                ),
+              ],
             ],
           ),
         ],
