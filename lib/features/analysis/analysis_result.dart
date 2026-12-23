@@ -59,6 +59,8 @@ class NormalizedCrop {
     return Rectangle(left, top, right - left, bottom - top);
   }
 
+  Map<String, Object?> toJson() => {'x': x, 'y': y, 'w': w, 'h': h};
+
   @override
   bool operator ==(Object other) =>
       other is NormalizedCrop &&
@@ -86,6 +88,18 @@ class PhotoAnalysis {
   final List<String> strengths;
   final List<Suggestion> suggestions;
   final NormalizedCrop? crop;
+
+  /// Bentuk JSON yang sama dengan jawaban server, untuk disimpan di HP.
+  Map<String, Object?> toJson() => {
+    'score': score,
+    'summary': summary,
+    'strengths': strengths,
+    'suggestions': [
+      for (final s in suggestions)
+        {'rule': s.rule.wire, 'message': s.message, 'priority': s.priority},
+    ],
+    'crop': crop?.toJson(),
+  };
 
   factory PhotoAnalysis.fromJson(Map<String, Object?> json) {
     if (json case {

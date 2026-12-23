@@ -1,0 +1,58 @@
+name: Web
+
+# Membangun versi web Angl dan memasangnya di GitHub Pages.
+# Sekali saja: Settings > Pages > Source: GitHub Actions.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.4"
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      # Resource dari folder sendiri, tidak dari CDN Google.
+      - name: Build web
+        env:
+          ANGL_API_URL: ${{ vars.ANGL_API_URL }}
+          ANGL_APP_TOKEN: ${{ secrets.ANGL_APP_TOKEN }}
+        run: >-
+          flutter build web -t lib/main_web.dart --release
+          --base-href /${{ github.event.repository.name }}/
+          --no-web-resources-cdn
+          --dart-define=ANGL_API_URL="$ANGL_API_URL"
+          --dart-define=ANGL_APP_TOKEN="$ANGL_APP_TOKEN"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

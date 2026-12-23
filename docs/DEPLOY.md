@@ -73,6 +73,15 @@ hanya menyaring permintaan iseng. Pembatas jumlah permintaan berjalan per
 instance server (di Vercel bisa ada beberapa instance), jadi pelindung utama
 kuota tetap batas dari Google.
 
+## 5. Versi web di GitHub Pages
+
+Sekali saja: buka **github.com/YuuArr/angl/settings/pages**, lalu di
+**Build and deployment > Source** pilih **GitHub Actions**.
+
+Setelah itu setiap push ke `main` menjalankan workflow **Web** dan memasang
+situs di `https://yuuarr.github.io/angl/`. Server sudah mengizinkan alamat
+ini lewat `CORS_ORIGINS` bawaan, jadi tidak ada variabel tambahan di Vercel.
+
 ## Alternatif: jalankan dengan Docker
 
 `backend/Dockerfile` bisa dipakai di hosting lain yang mendukung Docker,

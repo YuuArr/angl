@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:angl/features/analysis/analysis_client.dart';
 import 'package:angl/features/analysis/analysis_screen.dart';
 import 'package:angl/features/camera/camera_controls.dart';
+import 'package:angl/features/history/history_location.dart';
+import 'package:angl/features/history/history_screen.dart';
+import 'package:angl/features/history/history_store.dart';
+import 'package:angl/features/spots/spots_screen.dart';
 import 'package:angl/features/camera/camera_mode.dart';
 import 'package:angl/features/camera/error_view.dart';
 import 'package:angl/features/camera/photo_capture.dart';
@@ -41,6 +45,7 @@ class _CameraScreenState extends State<CameraScreen>
   late final PoseSession _pose = PoseSession(onAutoCapture: _onAutoCapture);
   final VoiceCoach _voice = VoiceCoach();
   final AnalysisClient _analysisClient = AnalysisClient();
+  late final Future<HistoryStore> _history = openDeviceHistory();
   late final SelfShootController _self = SelfShootController(
     takeBurst: () => _capture(count: _burstCount),
     speak: _voice.say,
@@ -203,6 +208,14 @@ class _CameraScreenState extends State<CameraScreen>
     if (message != null) _toast(message);
   }
 
+  Future<void> _push(Widget screen) =>
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
+
+  Future<void> _openHistory() async {
+    final store = await _history;
+    if (mounted) await _push(HistoryScreen(store: store));
+  }
+
   /// Memotret satu foto sementara lalu membuka layar analisis AI.
   Future<void> _openAnalysis() async {
     if (!_analysisClient.isConfigured) {
@@ -223,6 +236,7 @@ class _CameraScreenState extends State<CameraScreen>
           builder: (_) => AnalysisScreen(
             photoPath: file.path,
             client: _analysisClient,
+            history: _history,
             initialMode: _mode == CameraMode.composition
                 ? AnalysisMode.landscape
                 : AnalysisMode.portrait,
@@ -329,6 +343,8 @@ class _CameraScreenState extends State<CameraScreen>
                 onShowTip: _showGridTip,
                 onToggleHorizon: () =>
                     setState(() => _showHorizon = !_showHorizon),
+                onOpenSpots: () => unawaited(_push(const SpotsScreen())),
+                onOpenHistory: () => unawaited(_openHistory()),
               ),
             ),
             Expanded(child: Center(child: _buildPreview())),

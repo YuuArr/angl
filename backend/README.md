@@ -47,7 +47,7 @@ Semua respons memakai amplop yang sama:
 | `MAX_UPLOAD_BYTES` | Tidak | `8388608` |
 | `MAX_IMAGE_SIDE` | Tidak | `1024` |
 | `TRUST_FORWARDED_FOR` | Tidak | kosong; isi `1` di belakang proxy seperti Vercel |
-| `CORS_ORIGINS` | Tidak | kosong; daftar dipisah koma untuk versi web |
+| `CORS_ORIGINS` | Tidak | `https://yuuarr.github.io` (versi web); daftar dipisah koma, kosong untuk mematikan |
 | `AI_TIMEOUT_SECONDS` | Tidak | `30` |
 
 ## Test

@@ -3,6 +3,8 @@
 import os
 from dataclasses import dataclass, field
 
+# Versi web Angl di GitHub Pages. Isi CORS_ORIGINS kosong untuk mematikan.
+DEFAULT_CORS_ORIGINS = "https://yuuarr.github.io"
 DEFAULT_MODEL = "gemini-3.8-flash"
 
 
@@ -36,7 +38,7 @@ class Settings:
                 "GEMINI_API_KEY belum diatur. Buat kunci gratis di Google AI Studio, "
                 "lalu simpan sebagai variabel environment di layanan hosting."
             )
-        origins = os.environ.get("CORS_ORIGINS", "")
+        origins = os.environ.get("CORS_ORIGINS", DEFAULT_CORS_ORIGINS)
         return cls(
             gemini_api_key=key,
             gemini_model=os.environ.get("GEMINI_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL,

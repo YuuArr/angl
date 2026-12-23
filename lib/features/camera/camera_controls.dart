@@ -11,6 +11,8 @@ class TopControls extends StatelessWidget {
     required this.onNextGrid,
     required this.onShowTip,
     required this.onToggleHorizon,
+    required this.onOpenSpots,
+    required this.onOpenHistory,
   });
 
   final GridType grid;
@@ -18,6 +20,8 @@ class TopControls extends StatelessWidget {
   final VoidCallback onNextGrid;
   final VoidCallback onShowTip;
   final VoidCallback onToggleHorizon;
+  final VoidCallback onOpenSpots;
+  final VoidCallback onOpenHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +47,27 @@ class TopControls extends StatelessWidget {
             Icons.straighten,
             color: showHorizon ? Colors.white : Colors.white38,
           ),
+        ),
+        PopupMenuButton<VoidCallback>(
+          tooltip: 'Menu',
+          icon: const Icon(Icons.more_vert, color: Colors.white),
+          onSelected: (action) => action(),
+          itemBuilder: (_) => [
+            PopupMenuItem(
+              value: onOpenSpots,
+              child: const ListTile(
+                leading: Icon(Icons.place),
+                title: Text('Spot foto Bandung'),
+              ),
+            ),
+            PopupMenuItem(
+              value: onOpenHistory,
+              child: const ListTile(
+                leading: Icon(Icons.history),
+                title: Text('Riwayat analisis'),
+              ),
+            ),
+          ],
         ),
       ],
     );

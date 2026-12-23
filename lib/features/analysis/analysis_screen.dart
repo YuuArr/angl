@@ -8,6 +8,7 @@ import 'package:angl/features/analysis/analysis_view.dart';
 import 'package:angl/features/analysis/consent.dart';
 import 'package:angl/features/analysis/photo_prep.dart';
 import 'package:angl/features/camera/photo_capture.dart';
+import 'package:angl/features/history/history_store.dart';
 import 'package:gal/gal.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,11 +24,15 @@ class AnalysisScreen extends StatefulWidget {
     required this.photoPath,
     required this.client,
     this.initialMode = AnalysisMode.landscape,
+    this.history,
   });
 
   final String photoPath;
   final AnalysisClient client;
   final AnalysisMode initialMode;
+
+  /// Tempat menyimpan hasil yang berhasil. Null berarti tidak disimpan.
+  final Future<HistoryStore>? history;
 
   @override
   State<AnalysisScreen> createState() => _AnalysisScreenState();
@@ -97,8 +102,12 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       if (mounted) setState(() => _slow = true);
     });
 
-    final outcome = await widget.client.analyze(photo.jpeg, _mode);
+    final mode = _mode;
+    final outcome = await widget.client.analyze(photo.jpeg, mode);
     _slowTimer?.cancel();
+    if (outcome case AnalysisSuccess(:final analysis)) {
+      unawaited(_remember(analysis, mode, photo));
+    }
     if (!mounted) return;
     setState(() {
       _loading = false;
@@ -109,6 +118,25 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
           _error = message;
       }
     });
+  }
+
+  Future<void> _remember(
+    PhotoAnalysis analysis,
+    AnalysisMode mode,
+    PreparedPhoto photo,
+  ) async {
+    final history = widget.history;
+    if (history == null) return;
+    try {
+      await (await history).add(
+        analysis,
+        mode,
+        photo.jpeg,
+        aspectRatio: photo.width / photo.height,
+      );
+    } on FileSystemException catch (e) {
+      debugPrint('Riwayat gagal disimpan: ${e.message}');
+    }
   }
 
   void _setMode(AnalysisMode mode) {

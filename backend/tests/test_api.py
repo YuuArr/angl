@@ -113,3 +113,24 @@ def test_ai_failure_becomes_502_without_leaking_details(settings: Settings):
 
     assert res.status_code == 502
     assert "rahasia" not in res.json()["error"]
+
+
+def test_preflight_from_allowed_web_origin_allows_token_header():
+    from app.config import Settings
+    from app.main import create_app
+    from tests.conftest import FakeAnalyzer
+
+    settings = Settings(gemini_api_key="k", cors_origins=("https://yuuarr.github.io",))
+    client = TestClient(create_app(settings, FakeAnalyzer()))
+
+    res = client.options(
+        "/v1/analyze",
+        headers={
+            "Origin": "https://yuuarr.github.io",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "x-angl-token",
+        },
+    )
+
+    assert res.status_code == 200
+    assert res.headers["access-control-allow-origin"] == "https://yuuarr.github.io"

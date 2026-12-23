@@ -4,7 +4,9 @@ Angl adalah kamera dengan pelatih foto di dalamnya. Aplikasi ini membantu orang 
 belum terlatih menemukan sudut, komposisi, dan pose terbaik, baik saat memotret
 orang lain, memotret diri sendiri dengan tripod, maupun memotret pemandangan.
 
-> Status: **Tahap 4 — analisis foto dengan AI: skor estetika, saran, dan potongan otomatis.**
+> Status: **Tahap 5 — spot foto Bandung, riwayat analisis, dan versi web.**
+>
+> Versi web: https://yuuarr.github.io/angl/
 > Rencana lengkap ada di [docs/SPEC.md](docs/SPEC.md).
 
 ## Fitur saat ini
@@ -31,6 +33,14 @@ orang lain, memotret diri sendiri dengan tripod, maupun memotret pemandangan.
   sudah bagus, saran perbaikan per aturan fotografi, dan kotak potong
   yang disarankan. Versi crop bisa langsung disimpan dalam resolusi penuh.
   Butuh server, lihat [docs/DEPLOY.md](docs/DEPLOY.md)
+
+- **Spot foto Bandung** (menu ⋮ di kamera): 10 tempat di kota dan alam,
+  lengkap dengan jam terbaik, gaya foto yang cocok, tips komposisi, dan
+  tombol Buka di Google Maps
+- **Riwayat analisis** (menu ⋮): hasil analisis tersimpan di HP, bisa
+  dibuka lagi tanpa internet, dan bisa dihapus satu per satu atau semua
+- **Versi web** (https://yuuarr.github.io/angl/): unggah foto untuk dinilai
+  AI dan lihat spot Bandung dari browser. Kamera dan pose hanya ada di Android
 
 ### Cara kerja pencocokan pose
 
@@ -76,7 +86,11 @@ lib/
     ├── horizon/                    # Rumus kemiringan, stream sensor, widget
     ├── pose/                       # Kerangka, pencocokan, contoh pose, ML Kit
     ├── self_shoot/                 # Mode Sendiri: suara, hitung mundur, ketajaman
-    └── analysis/                   # Klien API, layar hasil analisis AI
+    ├── analysis/                   # Klien API, layar hasil analisis AI
+    ├── history/                    # Riwayat analisis di HP
+    └── spots/                      # Spot foto Bandung
+lib/main_web.dart                   # Titik masuk versi web
+lib/web/                            # Halaman khusus versi web
 test/                               # Unit test dan widget test
 backend/                            # Layanan analisis foto (FastAPI + Gemini)
 ```
