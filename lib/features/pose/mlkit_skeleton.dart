@@ -44,3 +44,27 @@ Skeleton skeletonFromPose(
   }
   return Skeleton(joints);
 }
+
+/// Titik tengah kedua mata dalam piksel gambar tegak, atau hidung bila
+/// salah satu mata kurang yakin. Null bila keduanya tidak terlihat.
+Point<double>? eyeCenterFromPose(
+  Pose pose, {
+  required double imageWidth,
+  required bool mirror,
+}) {
+  PoseLandmark? sure(PoseLandmarkType type) {
+    final lm = pose.landmarks[type];
+    return lm != null && lm.likelihood >= minLandmarkLikelihood ? lm : null;
+  }
+
+  Point<double> flip(double x, double y) =>
+      Point(mirror ? imageWidth - x : x, y);
+
+  final left = sure(PoseLandmarkType.leftEye);
+  final right = sure(PoseLandmarkType.rightEye);
+  if (left != null && right != null) {
+    return flip((left.x + right.x) / 2, (left.y + right.y) / 2);
+  }
+  final nose = sure(PoseLandmarkType.nose);
+  return nose == null ? null : flip(nose.x, nose.y);
+}

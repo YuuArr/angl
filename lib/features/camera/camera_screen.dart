@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:angl/features/aim/aim_overlay.dart';
 import 'package:angl/features/analysis/analysis_client.dart';
 import 'package:angl/features/analysis/analysis_screen.dart';
 import 'package:angl/features/camera/camera_controls.dart';
@@ -61,6 +62,11 @@ class _CameraScreenState extends State<CameraScreen>
   GridType _grid = GridType.thirds;
   bool _showHorizon = true;
 
+  /// Titik arah: deteksi wajah ikut berjalan di semua mode.
+  bool _aimOn = true;
+
+  bool get _detecting => _mode.usesPose || _aimOn;
+
   @override
   void initState() {
     super.initState();
@@ -118,34 +124,50 @@ class _CameraScreenState extends State<CameraScreen>
 
   Future<void> _openCamera() async {
     await _closeCamera();
-    final controller = CameraController(
-      _cameras[_cameraIndex],
-      ResolutionPreset.max,
-      enableAudio: false,
-      // Format satu plane yang bisa langsung dibaca ML Kit.
-      imageFormatGroup: defaultTargetPlatform == TargetPlatform.iOS
-          ? ImageFormatGroup.bgra8888
-          : ImageFormatGroup.nv21,
-    );
     if (mounted) setState(() => _error = null);
-    try {
-      await controller.initialize();
-    } on CameraException catch (e) {
-      await controller.dispose();
-      _setError(
-        e.code == 'CameraAccessDenied'
-            ? 'Izin kamera ditolak. Izinkan kamera di Pengaturan, lalu coba lagi.'
-            : 'Kamera gagal dibuka (${e.code}).',
+    CameraException? failure;
+    // Sebagian HP menolak resolusi maksimum untuk gabungan preview, foto,
+    // dan analisis frame (IllegalArgumentException dari CameraX), jadi
+    // dicoba resolusi yang lebih rendah.
+    for (final preset in _presets) {
+      final controller = CameraController(
+        _cameras[_cameraIndex],
+        preset,
+        enableAudio: false,
+        // Format satu plane yang bisa langsung dibaca ML Kit.
+        imageFormatGroup: defaultTargetPlatform == TargetPlatform.iOS
+            ? ImageFormatGroup.bgra8888
+            : ImageFormatGroup.nv21,
       );
+      try {
+        await controller.initialize();
+      } on CameraException catch (e) {
+        await controller.dispose();
+        failure = e;
+        if (e.code == 'CameraAccessDenied') break;
+        continue;
+      }
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      setState(() => _controller = controller);
+      if (_detecting) await _pose.start(controller);
       return;
     }
-    if (!mounted) {
-      await controller.dispose();
-      return;
-    }
-    setState(() => _controller = controller);
-    if (_mode.usesPose) await _pose.start(controller);
+    _setError(
+      failure?.code == 'CameraAccessDenied'
+          ? 'Izin kamera ditolak. Izinkan kamera di Pengaturan, lalu coba lagi.'
+          : 'Kamera gagal dibuka (${failure?.code}: '
+                '${failure?.description ?? '-'}).',
+    );
   }
+
+  static const List<ResolutionPreset> _presets = [
+    ResolutionPreset.max,
+    ResolutionPreset.veryHigh,
+    ResolutionPreset.high,
+  ];
 
   void _setError(String message) {
     if (mounted) setState(() => _error = message);
@@ -165,13 +187,23 @@ class _CameraScreenState extends State<CameraScreen>
         'Text-to-speech, atau panduan memakai suara bawaan.',
       );
     }
+    await _syncDetection();
+  }
+
+  /// Menyalakan atau mematikan deteksi pose sesuai mode dan titik arah.
+  Future<void> _syncDetection() async {
     final controller = _controller;
     if (controller == null) return;
-    if (mode.usesPose) {
+    if (_detecting) {
       await _pose.start(controller);
     } else {
       await _pose.stop();
     }
+  }
+
+  void _toggleAim() {
+    setState(() => _aimOn = !_aimOn);
+    unawaited(_syncDetection());
   }
 
   void _onAutoCapture() {
@@ -264,7 +296,7 @@ class _CameraScreenState extends State<CameraScreen>
       _toast('Gagal memotret (${e.code}).');
     } finally {
       if (mounted) setState(() => _busy = false);
-      if (resumePose && _mode.usesPose && _controller == controller) {
+      if (resumePose && _detecting && _controller == controller) {
         await _pose.start(controller);
       }
     }
@@ -356,6 +388,8 @@ class _CameraScreenState extends State<CameraScreen>
               child: TopControls(
                 grid: _grid,
                 showHorizon: _showHorizon,
+                aimOn: _aimOn,
+                onToggleAim: _toggleAim,
                 onNextGrid: () => setState(() => _grid = _grid.next),
                 onShowTip: _showGridTip,
                 onToggleHorizon: () =>
@@ -443,6 +477,15 @@ class _CameraScreenState extends State<CameraScreen>
           GridOverlay(type: _grid),
           if (_showHorizon) HorizonLevel(readings: _horizon),
           if (_mode.usesPose) PoseOverlay(session: _pose),
+          if (_aimOn)
+            AimOverlay(
+              listenable: _pose,
+              eye: () => _pose.eyesNormalized,
+              frontCamera:
+                  controller.description.lensDirection ==
+                  CameraLensDirection.front,
+              error: _mode.usesPose ? null : () => _pose.error,
+            ),
           if (_mode == CameraMode.self) SelfStatusOverlay(controller: _self),
         ],
       ),

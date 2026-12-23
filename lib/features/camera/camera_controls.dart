@@ -8,6 +8,8 @@ class TopControls extends StatelessWidget {
     super.key,
     required this.grid,
     required this.showHorizon,
+    required this.aimOn,
+    required this.onToggleAim,
     required this.onNextGrid,
     required this.onShowTip,
     required this.onToggleHorizon,
@@ -18,6 +20,10 @@ class TopControls extends StatelessWidget {
 
   final GridType grid;
   final bool showHorizon;
+
+  /// Titik arah untuk mata (rule of thirds) sedang tampil.
+  final bool aimOn;
+  final VoidCallback onToggleAim;
   final VoidCallback onNextGrid;
   final VoidCallback onShowTip;
   final VoidCallback onToggleHorizon;
@@ -42,6 +48,14 @@ class TopControls extends StatelessWidget {
           icon: const Icon(Icons.help_outline, color: Colors.white),
         ),
         const Spacer(),
+        IconButton(
+          tooltip: aimOn ? 'Sembunyikan titik arah' : 'Tampilkan titik arah',
+          onPressed: onToggleAim,
+          icon: Icon(
+            Icons.my_location,
+            color: aimOn ? Colors.white : Colors.white38,
+          ),
+        ),
         IconButton(
           tooltip: showHorizon ? 'Sembunyikan horizon' : 'Tampilkan horizon',
           onPressed: onToggleHorizon,

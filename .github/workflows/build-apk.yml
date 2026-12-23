@@ -79,20 +79,6 @@ jobs:
           --dart-define=ANGL_API_URL="$ANGL_API_URL"
           --dart-define=ANGL_APP_TOKEN="$ANGL_APP_TOKEN"
 
-      # APK uji tanpa R8, untuk mencari penyebab crash saat dibuka.
-      - name: Build diagnostic APK
-        env:
-          ANGL_API_URL: ${{ vars.ANGL_API_URL }}
-          ANGL_APP_TOKEN: ${{ secrets.ANGL_APP_TOKEN }}
-        run: |
-          cp build/app/outputs/flutter-apk/app-release.apk angl.apk
-          flutter build apk --release -Pangl.diagnostic=true \
-            --build-number=${{ github.run_number }} \
-            --dart-define=ANGL_API_URL="$ANGL_API_URL" \
-            --dart-define=ANGL_APP_TOKEN="$ANGL_APP_TOKEN"
-          cp build/app/outputs/flutter-apk/app-release.apk angl-uji.apk
-          cp angl.apk build/app/outputs/flutter-apk/app-release.apk
-
       - name: Upload APK artifact
         uses: actions/upload-artifact@v5
         with:
@@ -107,9 +93,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest angl.apk angl-uji.apk \
+          cp build/app/outputs/flutter-apk/app-release.apk angl.apk
+          gh release create latest angl.apk \
             --title "Angl (build terbaru)" \
-            --notes "Build otomatis dari commit ${GITHUB_SHA::7}. Unduh angl.apk lalu pasang di HP Android. angl-uji.apk adalah build uji tanpa R8 (nama Angl (uji)), bisa dipasang berdampingan." \
+            --notes "Build otomatis dari commit ${GITHUB_SHA::7}. Unduh angl.apk lalu pasang di HP Android." \
             --prerelease
 
       # Rilis bernomor dari versi di pubspec.yaml (misalnya 1.0.0 -> v1.0.0).

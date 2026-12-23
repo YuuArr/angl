@@ -1,5 +1,20 @@
 # Catatan Rilis
 
+## [1.2.0] - 2026-12-23
+
+### Baru
+- Titik arah: lingkaran target di titik rule of thirds atas dan titik
+  oranye di mata orang, dengan arahan seperti "Geser HP ke kiri". Saat
+  mata pas di target, titik berubah hijau dan HP bergetar. Bisa
+  dinyalakan atau dimatikan dengan tombol di bar atas, di semua mode
+
+### Perbaikan
+- Deteksi pose gagal dengan `NullPointerException`: R8 membuang komponen
+  ML Kit yang dicari lewat refleksi. R8 sekarang dimatikan
+- Kamera gagal dibuka (`IllegalArgumentException`) di sebagian HP: bila
+  resolusi maksimum ditolak, kamera dicoba lagi dengan resolusi lebih
+  rendah. Pesan error kamera sekarang menyertakan detailnya
+
 ## [1.1.0] - 2026-12-23
 
 ### Baru

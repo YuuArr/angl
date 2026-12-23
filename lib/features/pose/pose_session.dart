@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:angl/features/pose/auto_shutter.dart';
 import 'package:angl/features/pose/camera_image_input.dart';
@@ -37,6 +38,9 @@ class PoseSession extends ChangeNotifier {
   bool mirrored = false;
 
   Skeleton? live;
+
+  /// Titik tengah mata dalam piksel gambar tegak, untuk titik arah.
+  Point<double>? eyes;
   Size? imageSize;
   PoseMatch? match;
   String? error;
@@ -65,6 +69,7 @@ class PoseSession extends ChangeNotifier {
     final controller = _controller;
     _controller = null;
     live = null;
+    eyes = null;
     match = null;
     if (controller != null && controller.value.isStreamingImages) {
       try {
@@ -121,8 +126,23 @@ class PoseSession extends ChangeNotifier {
     }
   }
 
+  /// Posisi mata ternormalisasi (0..1), null bila wajah tidak terlihat.
+  Point<double>? get eyesNormalized {
+    final e = eyes;
+    final size = imageSize;
+    if (e == null || size == null) return null;
+    return Point(e.x / size.width, e.y / size.height);
+  }
+
   void _update(List<Pose> poses, Size size, bool mirror) {
     imageSize = size;
+    eyes = poses.isEmpty
+        ? null
+        : eyeCenterFromPose(
+            poses.first,
+            imageWidth: size.width,
+            mirror: mirror,
+          );
     live = poses.isEmpty
         ? null
         : skeletonFromPose(poses.first, imageWidth: size.width, mirror: mirror);

@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:angl/features/pose/mlkit_skeleton.dart';
@@ -63,6 +64,59 @@ void main() {
       final s = skeletonFromPose(pose, imageWidth: 1000, mirror: true);
 
       expect(s[Joint.leftShoulder]!.x, 700);
+    });
+  });
+
+  group('eyeCenterFromPose', () {
+    test('is the middle of both eyes', () {
+      final pose = Pose(
+        landmarks: {
+          PoseLandmarkType.leftEye: _lm(PoseLandmarkType.leftEye, 100, 50),
+          PoseLandmarkType.rightEye: _lm(PoseLandmarkType.rightEye, 60, 54),
+          PoseLandmarkType.nose: _lm(PoseLandmarkType.nose, 80, 70),
+        },
+      );
+
+      expect(
+        eyeCenterFromPose(pose, imageWidth: 200, mirror: false),
+        const Point(80.0, 52.0),
+      );
+    });
+
+    test('is mirrored for the front camera', () {
+      final pose = Pose(
+        landmarks: {
+          PoseLandmarkType.leftEye: _lm(PoseLandmarkType.leftEye, 100, 50),
+          PoseLandmarkType.rightEye: _lm(PoseLandmarkType.rightEye, 60, 50),
+        },
+      );
+
+      expect(
+        eyeCenterFromPose(pose, imageWidth: 200, mirror: true),
+        const Point(120.0, 50.0),
+      );
+    });
+
+    test('falls back to the nose when an eye is unsure', () {
+      final pose = Pose(
+        landmarks: {
+          PoseLandmarkType.leftEye: _lm(PoseLandmarkType.leftEye, 100, 50, 0.2),
+          PoseLandmarkType.rightEye: _lm(PoseLandmarkType.rightEye, 60, 50),
+          PoseLandmarkType.nose: _lm(PoseLandmarkType.nose, 80, 70),
+        },
+      );
+
+      expect(
+        eyeCenterFromPose(pose, imageWidth: 200, mirror: false),
+        const Point(80.0, 70.0),
+      );
+    });
+
+    test('is null when neither eyes nor nose are visible', () {
+      expect(
+        eyeCenterFromPose(Pose(landmarks: {}), imageWidth: 200, mirror: false),
+        isNull,
+      );
     });
   });
 }
