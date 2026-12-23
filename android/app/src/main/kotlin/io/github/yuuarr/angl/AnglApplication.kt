@@ -1,6 +1,7 @@
 package io.github.yuuarr.angl
 
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Process
@@ -13,14 +14,16 @@ import kotlin.system.exitProcess
  * [CrashActivity], supaya penyebabnya bisa dilaporkan tanpa komputer.
  */
 class AnglApplication : Application() {
-    override fun onCreate() {
-        super.onCreate()
+    // Dipasang di attachBaseContext, bukan onCreate, supaya crash di
+    // ContentProvider library (yang berjalan sebelum onCreate) ikut tertangkap.
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
         if (isCrashProcess()) return
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {
-                startActivity(
-                    Intent(this, CrashActivity::class.java)
+                baseContext.startActivity(
+                    Intent(baseContext, CrashActivity::class.java)
                         .putExtra(CrashActivity.EXTRA_REPORT, report(thread, error))
                         .addFlags(
                             Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK,
@@ -35,11 +38,11 @@ class AnglApplication : Application() {
     }
 
     private fun isCrashProcess(): Boolean =
-        Build.VERSION.SDK_INT >= 28 && getProcessName().endsWith(":crash")
+        Build.VERSION.SDK_INT >= 28 && Application.getProcessName().endsWith(":crash")
 
     private fun report(thread: Thread, error: Throwable): String {
         val trace = StringWriter().also { error.printStackTrace(PrintWriter(it)) }
-        val info = packageManager.getPackageInfo(packageName, 0)
+        val info = baseContext.packageManager.getPackageInfo(baseContext.packageName, 0)
         return buildString {
             val code =
                 if (Build.VERSION.SDK_INT >= 28) {

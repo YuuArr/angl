@@ -29,11 +29,29 @@ android {
         versionName = flutter.versionName
     }
 
+    buildFeatures {
+        resValues = true
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+
+            // Build uji: -Pangl.diagnostic=true mematikan R8 dan memakai
+            // applicationId lain, supaya bisa dipasang berdampingan.
+            if (project.findProperty("angl.diagnostic") == "true") {
+                isMinifyEnabled = false
+                isShrinkResources = false
+                applicationIdSuffix = ".uji"
+                resValue("string", "app_label", "Angl (uji)")
+            } else {
+                resValue("string", "app_label", "Angl")
+            }
+        }
+        debug {
+            resValue("string", "app_label", "Angl")
         }
     }
 }
