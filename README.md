@@ -26,7 +26,7 @@ menilai hasilnya dengan AI.
 ## Fitur
 
 **Kamera dan komposisi**
-- Garis bantu rule of thirds, golden ratio, diagonal, dan simetri, dengan
+- Garis bantu rule of thirds, golden ratio, diagonal, simetri, spiral emas, dan segitiga emas, dengan
   penjelasan kapan dipakai
 - Penanda horizon dari akselerometer, hijau saat HP lurus (toleransi 1°)
 
