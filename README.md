@@ -15,6 +15,10 @@ orang lain, memotret diri sendiri dengan tripod, maupun memotret pemandangan.
 |---|---|---|
 | ![Analisis](docs/screenshots/web-analisis.png) | ![Spot](docs/screenshots/web-spot.png) | ![Belajar](docs/screenshots/web-belajar.png) |
 
+| Tutorial di kamera (aplikasi) | Belajar foto (aplikasi) |
+| --- | --- |
+| <img src="docs/screenshots/app-tutorial.png" width="280" alt="Tutorial di kamera"> | <img src="docs/screenshots/app-belajar.png" width="280" alt="Belajar foto"> |
+
 ## Masalah yang diselesaikan
 
 Banyak orang kesulitan mengambil foto yang enak dilihat, padahal aturannya bisa
@@ -52,7 +56,10 @@ menilai hasilnya dengan AI.
 **Spot foto Bandung dan Belajar** (menu ⋮)
 - 10 spot di kota dan alam dengan jam terbaik, tips komposisi, dan tombol
   Buka di Google Maps
-- 25 materi aturan fotografi dengan latihan dan tombol "Coba di kamera"
+- 25 materi aturan fotografi dalam 5 kategori, masing-masing dengan
+  tutorial langsung di kamera: kartu langkah dengan animasi contoh, cek
+  otomatis (HP lurus, objek atau horizon pas di titik sepertiga), lalu
+  ambil foto dan nilai dengan AI
 
 **Versi web**: analisis foto dari unggahan, spot Bandung, dan materi belajar.
 

@@ -1,5 +1,6 @@
 import 'package:angl/features/spots/bandung_spots.dart';
 import 'package:angl/features/spots/photo_spot.dart';
+import 'package:angl/ui/glass.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -9,10 +10,7 @@ class SpotsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Spot foto Bandung')),
-      body: const SpotsView(),
-    );
+    return Scaffold(appBar: AppBar(), body: const SpotsView());
   }
 }
 
@@ -30,19 +28,31 @@ class _SpotsViewState extends State<SpotsView> {
   @override
   Widget build(BuildContext context) {
     final spots = spotsIn(_category);
+    final text = Theme.of(context).textTheme;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
+        SunsetText('Spot foto Bandung', style: text.headlineMedium),
+        const SizedBox(height: 6),
+        Text(
+          '${spotsIn(null).length} tempat pilihan dengan jam terbaik dan '
+          'tips sudut foto.',
+          style: text.bodySmall,
+        ),
+        const SizedBox(height: 16),
         Wrap(
+          runSpacing: 8,
           spacing: 8,
           children: [
             ChoiceChip(
+              showCheckmark: false,
               label: const Text('Semua'),
               selected: _category == null,
               onSelected: (_) => setState(() => _category = null),
             ),
             for (final c in SpotCategory.values)
               ChoiceChip(
+                showCheckmark: false,
                 label: Text(c.label),
                 selected: _category == c,
                 onSelected: (_) => setState(() => _category = c),
@@ -55,7 +65,11 @@ class _SpotsViewState extends State<SpotsView> {
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 8),
-        for (final s in spots) _SpotCard(spot: s),
+        for (final s in spots)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _SpotCard(spot: s),
+          ),
       ],
     );
   }
@@ -82,7 +96,7 @@ class _SpotCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Card(
-      margin: const EdgeInsets.only(top: 12),
+      clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
         shape: const Border(),
         title: Text(spot.name, style: text.titleMedium),

@@ -1,10 +1,24 @@
 import 'package:angl/features/analysis/analysis_result.dart';
 import 'package:angl/features/composition/grid_type.dart';
 
+/// Kelompok materi di layar Belajar.
+enum LessonCategory {
+  basics('Dasar komposisi'),
+  advanced('Komposisi lanjutan'),
+  perspective('Sudut & perspektif'),
+  light('Cahaya & warna'),
+  people('Foto orang');
+
+  const LessonCategory(this.label);
+
+  final String label;
+}
+
 /// Satu materi singkat tentang aturan fotografi.
 class Lesson {
   const Lesson({
     required this.id,
+    required this.category,
     required this.rule,
     required this.title,
     required this.why,
@@ -14,6 +28,7 @@ class Lesson {
   });
 
   final String id;
+  final LessonCategory category;
 
   /// Aturan yang sama dengan yang disebut saran AI.
   final PhotoRule rule;
@@ -28,13 +43,14 @@ class Lesson {
   /// Fitur Angl yang membantu, bila ada.
   final String? anglHelp;
 
-  /// Garis bantu yang dipasang saat menekan "Coba di kamera".
+  /// Garis bantu yang dipasang saat menekan "Mulai tutorial di kamera".
   final GridType? tryGrid;
 }
 
 const List<Lesson> lessons = [
   Lesson(
     id: 'rule-of-thirds',
+    category: LessonCategory.basics,
     rule: PhotoRule.ruleOfThirds,
     title: 'Rule of thirds',
     why:
@@ -51,6 +67,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'subject-placement',
+    category: LessonCategory.basics,
     rule: PhotoRule.subjectPlacement,
     title: 'Posisi objek dan ruang gerak',
     why:
@@ -64,6 +81,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'horizon',
+    category: LessonCategory.basics,
     rule: PhotoRule.horizon,
     title: 'Horizon lurus',
     why:
@@ -78,6 +96,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'sky-ground',
+    category: LessonCategory.basics,
     rule: PhotoRule.skyGroundRatio,
     title: 'Perbandingan langit dan tanah',
     why:
@@ -91,6 +110,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'leading-lines',
+    category: LessonCategory.basics,
     rule: PhotoRule.leadingLines,
     title: 'Garis pengarah',
     why:
@@ -108,6 +128,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'framing',
+    category: LessonCategory.basics,
     rule: PhotoRule.framing,
     title: 'Bingkai alami',
     why:
@@ -120,6 +141,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'depth',
+    category: LessonCategory.basics,
     rule: PhotoRule.depth,
     title: 'Kedalaman: depan, tengah, belakang',
     why:
@@ -132,6 +154,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'symmetry',
+    category: LessonCategory.basics,
     rule: PhotoRule.symmetry,
     title: 'Simetri',
     why:
@@ -146,6 +169,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'clean-background',
+    category: LessonCategory.people,
     rule: PhotoRule.cleanBackground,
     title: 'Latar belakang bersih',
     why:
@@ -159,6 +183,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'lighting',
+    category: LessonCategory.light,
     rule: PhotoRule.lighting,
     title: 'Cahaya',
     why:
@@ -172,6 +197,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'headroom',
+    category: LessonCategory.people,
     rule: PhotoRule.headroom,
     title: 'Ruang di atas kepala',
     why:
@@ -185,6 +211,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'crop-joints',
+    category: LessonCategory.people,
     rule: PhotoRule.cropJoints,
     title: 'Jangan potong di sendi',
     why:
@@ -199,6 +226,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'focus',
+    category: LessonCategory.people,
     rule: PhotoRule.focus,
     title: 'Fokus dan ketajaman',
     why:
@@ -213,6 +241,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'negative-space',
+    category: LessonCategory.advanced,
     rule: PhotoRule.negativeSpace,
     title: 'Ruang kosong',
     why:
@@ -227,6 +256,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'visual-balance',
+    category: LessonCategory.advanced,
     rule: PhotoRule.visualBalance,
     title: 'Keseimbangan visual',
     why:
@@ -244,6 +274,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'rule-of-odds',
+    category: LessonCategory.advanced,
     rule: PhotoRule.ruleOfOdds,
     title: 'Jumlah ganjil',
     why:
@@ -258,6 +289,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'patterns',
+    category: LessonCategory.advanced,
     rule: PhotoRule.patterns,
     title: 'Pola dan pengulangan',
     why:
@@ -272,6 +304,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'fill-frame',
+    category: LessonCategory.advanced,
     rule: PhotoRule.fillFrame,
     title: 'Isi penuh bingkai',
     why:
@@ -286,6 +319,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'camera-height',
+    category: LessonCategory.perspective,
     rule: PhotoRule.cameraHeight,
     title: 'Tinggi kamera',
     why:
@@ -300,6 +334,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'lens-distortion',
+    category: LessonCategory.perspective,
     rule: PhotoRule.lensDistortion,
     title: 'Distorsi lensa',
     why:
@@ -315,6 +350,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'vertical-lines',
+    category: LessonCategory.perspective,
     rule: PhotoRule.verticalLines,
     title: 'Garis tegak',
     why:
@@ -331,6 +367,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'color-harmony',
+    category: LessonCategory.light,
     rule: PhotoRule.colorHarmony,
     title: 'Harmoni warna',
     why:
@@ -345,6 +382,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'tonal-contrast',
+    category: LessonCategory.light,
     rule: PhotoRule.tonalContrast,
     title: 'Kontras terang-gelap',
     why:
@@ -359,6 +397,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'subject-separation',
+    category: LessonCategory.light,
     rule: PhotoRule.subjectSeparation,
     title: 'Objek menonjol dari latar',
     why:
@@ -373,6 +412,7 @@ const List<Lesson> lessons = [
   ),
   Lesson(
     id: 'silhouette',
+    category: LessonCategory.light,
     rule: PhotoRule.silhouette,
     title: 'Siluet',
     why:

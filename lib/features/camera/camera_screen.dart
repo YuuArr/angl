@@ -10,6 +10,12 @@ import 'package:angl/features/history/history_location.dart';
 import 'package:angl/features/history/history_screen.dart';
 import 'package:angl/features/history/history_store.dart';
 import 'package:angl/features/learn/learn_view.dart';
+import 'package:angl/features/learn/lessons.dart';
+import 'package:angl/features/tutorial/tutorial.dart';
+import 'package:angl/features/tutorial/tutorial_card.dart';
+import 'package:angl/features/tutorial/tutorial_controller.dart';
+import 'package:angl/features/tutorial/tutorial_done_sheet.dart';
+import 'package:angl/features/tutorial/tutorials.dart';
 import 'package:angl/features/spots/spots_screen.dart';
 import 'package:angl/features/camera/camera_mode.dart';
 import 'package:angl/features/camera/error_view.dart';
@@ -32,6 +38,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:gal/gal.dart' show GalException;
+import 'package:angl/ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CameraScreen extends StatefulWidget {
@@ -48,6 +55,10 @@ class _CameraScreenState extends State<CameraScreen>
     with WidgetsBindingObserver {
   final Stream<HorizonReading?> _horizon = horizonStream().asBroadcastStream();
   late final PoseSession _pose = PoseSession(onAutoCapture: _onAutoCapture);
+  TutorialController? _tutorial;
+  Lesson? _tutorialLesson;
+  StreamSubscription<HorizonReading?>? _levelSub;
+  bool _level = false;
   final AimController _aim = AimController(
     onAligned: () => unawaited(HapticFeedback.selectionClick()),
   );
@@ -84,6 +95,7 @@ class _CameraScreenState extends State<CameraScreen>
     _pose
       ..addListener(_coachPose)
       ..addListener(_feedAim);
+    _aim.addListener(_feedTutorial);
     unawaited(_voice.init());
     unawaited(_start());
   }
@@ -100,7 +112,11 @@ class _CameraScreenState extends State<CameraScreen>
     _pose.dispose();
     unawaited(_gyroSub?.cancel());
     unawaited(_accelSub?.cancel());
-    _aim.dispose();
+    _aim
+      ..removeListener(_feedTutorial)
+      ..dispose();
+    unawaited(_levelSub?.cancel());
+    _tutorial?.dispose();
     _self.dispose();
     unawaited(_voice.stop());
     super.dispose();
@@ -317,19 +333,94 @@ class _CameraScreenState extends State<CameraScreen>
   Future<void> _push(Widget screen) =>
       Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
 
-  /// Membuka materi belajar; "Coba di kamera" memasang garis bantunya.
+  /// Membuka materi belajar; "Mulai tutorial" menjalankan tutorialnya di
+  /// kamera.
   Future<void> _openLearn() async {
-    final grid = await Navigator.push<GridType>(
+    final lesson = await Navigator.push<Lesson>(
       context,
       MaterialPageRoute(builder: (_) => const LearnScreen()),
     );
-    if (grid == null || !mounted) return;
+    if (lesson == null || !mounted) return;
+    await _startTutorial(lesson);
+  }
+
+  Future<void> _startTutorial(Lesson lesson) async {
+    final tutorial = tutorialFor(lesson.id);
+    if (tutorial == null) return;
+    _endTutorial();
+    final controller = TutorialController(
+      tutorial,
+      onAdvance: () => unawaited(HapticFeedback.mediumImpact()),
+    )..addListener(_onTutorialChanged);
     setState(() {
-      _grid = grid;
+      _tutorial = controller;
+      _tutorialLesson = lesson;
+      _grid = tutorial.grid ?? lesson.tryGrid ?? _grid;
       _showHorizon = true;
+      _aimOn = true;
+    });
+    _aim.clearSubject();
+    _levelSub = _horizon.listen((r) {
+      _level = r?.isLevel ?? false;
+      _feedTutorial();
     });
     if (_mode != CameraMode.composition) {
-      unawaited(_setMode(CameraMode.composition));
+      await _setMode(CameraMode.composition);
+    } else {
+      _syncAim();
+      await _syncDetection();
+    }
+  }
+
+  void _feedTutorial() {
+    final view = _aim.view;
+    _tutorial?.feed(
+      TutorialSignals(
+        level: _level,
+        faceVisible: _pose.eyes != null,
+        aim: view?.subject,
+        aimAligned: view?.guide.aligned ?? false,
+      ),
+    );
+  }
+
+  void _onTutorialChanged() {
+    final tutorial = _tutorial;
+    if (tutorial == null || !tutorial.finished) return;
+    final lesson = _tutorialLesson;
+    _endTutorial();
+    if (lesson != null) unawaited(_showTutorialDone(lesson));
+  }
+
+  void _endTutorial() {
+    unawaited(_levelSub?.cancel());
+    _levelSub = null;
+    final tutorial = _tutorial;
+    if (tutorial == null) return;
+    tutorial.removeListener(_onTutorialChanged);
+    // Dibuang setelah frame ini, karena kartu mungkin masih mendengarkan.
+    WidgetsBinding.instance.addPostFrameCallback((_) => tutorial.dispose());
+    if (mounted) {
+      setState(() {
+        _tutorial = null;
+        _tutorialLesson = null;
+      });
+    }
+  }
+
+  Future<void> _showTutorialDone(Lesson lesson) async {
+    final next = await showModalBottomSheet<TutorialDoneAction>(
+      context: context,
+      builder: (context) => TutorialDoneSheet(lesson: lesson),
+    );
+    if (!mounted) return;
+    switch (next) {
+      case TutorialDoneAction.analyze:
+        await _openAnalysis();
+      case TutorialDoneAction.learn:
+        await _openLearn();
+      case null:
+        break;
     }
   }
 
@@ -403,14 +494,16 @@ class _CameraScreenState extends State<CameraScreen>
     final resumePose = _pose.isRunning;
     if (resumePose) await _pose.stop();
     try {
-      return await captureBest(controller, count: count);
+      final message = await captureBest(controller, count: count);
+      _tutorial?.photoTaken();
+      return message;
     } on CameraException catch (e) {
       return 'Gagal memotret (${e.code}).';
     } on GalException catch (e) {
       return 'Foto gagal disimpan: ${e.type.message}';
     } finally {
       if (mounted) setState(() => _busy = false);
-      if (resumePose && _mode.usesPose && _controller == controller) {
+      if (resumePose && _detecting && _controller == controller) {
         await _pose.start(controller);
       }
     }
@@ -451,13 +544,14 @@ class _CameraScreenState extends State<CameraScreen>
 
   @override
   Widget build(BuildContext context) {
+    final tutorial = _tutorial;
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AnglColors.ink,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
               child: TopControls(
                 grid: _grid,
                 showHorizon: _showHorizon,
@@ -472,7 +566,17 @@ class _CameraScreenState extends State<CameraScreen>
                 onOpenLearn: () => unawaited(_openLearn()),
               ),
             ),
-            Expanded(child: Center(child: _buildPreview())),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Center(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(28),
+                    child: _buildPreview(),
+                  ),
+                ),
+              ),
+            ),
             if (_mode == CameraMode.self)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -493,38 +597,29 @@ class _CameraScreenState extends State<CameraScreen>
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: SegmentedButton<CameraMode>(
-                segments: [
-                  for (final m in CameraMode.values)
-                    ButtonSegment(value: m, label: Text(m.label)),
-                ],
-                selected: {_mode},
-                showSelectedIcon: false,
-                onSelectionChanged: (s) => unawaited(_setMode(s.first)),
+              padding: const EdgeInsets.only(top: 10),
+              child: ModeSelector(
+                mode: _mode,
+                onChanged: (m) => unawaited(_setMode(m)),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.fromLTRB(0, 10, 0, 18),
               child: ListenableBuilder(
-                listenable: _self,
+                listenable: Listenable.merge([_self, ?tutorial]),
                 builder: (context, _) => BottomControls(
                   busy: _busy || _controller == null,
                   armed: _mode == CameraMode.self && _self.isBusy,
+                  highlight:
+                      tutorial != null &&
+                      !tutorial.finished &&
+                      tutorial.step.check == TutorialCheck.photo,
                   canSwitch: _cameras.length > 1,
                   onShutter: _onShutter,
                   onSwitchCamera: _switchCamera,
-                  leading: IconButton(
-                    tooltip: 'Analisis dengan AI',
-                    onPressed: _busy || _self.isBusy
-                        ? null
-                        : () => unawaited(_openAnalysis()),
-                    icon: const Icon(
-                      Icons.auto_awesome,
-                      color: Colors.white,
-                      size: 28,
-                    ),
-                  ),
+                  onAnalyze: _self.isBusy
+                      ? null
+                      : () => unawaited(_openAnalysis()),
                 ),
               ),
             ),
@@ -569,6 +664,22 @@ class _CameraScreenState extends State<CameraScreen>
             error: _mode.usesPose ? null : () => _pose.error,
           ),
         if (_mode == CameraMode.self) SelfStatusOverlay(controller: _self),
+        if (_tutorial case final tutorial?)
+          Positioned(
+            top: 10,
+            left: 10,
+            right: 10,
+            // Menyerap ketukan di kartu supaya tidak menandai objek.
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {},
+              child: TutorialCard(
+                controller: tutorial,
+                title: _tutorialLesson?.title ?? '',
+                onClose: _endTutorial,
+              ),
+            ),
+          ),
       ],
     );
   }

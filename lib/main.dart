@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:angl/ui/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:angl/features/camera/camera_screen.dart';
@@ -18,12 +19,7 @@ class AnglApp extends StatelessWidget {
     return MaterialApp(
       title: 'Angl',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFF97316),
-          brightness: Brightness.dark,
-        ),
-      ),
+      theme: anglTheme(),
       home: const CameraScreen(),
     );
   }

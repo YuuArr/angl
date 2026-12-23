@@ -1,4 +1,6 @@
 import 'package:angl/features/aim/aim_controller.dart';
+import 'package:angl/ui/app_theme.dart';
+import 'package:angl/ui/glass.dart';
 import 'package:material_ui/material_ui.dart';
 
 const Color _aligned = Color(0xFF4ADE80);
@@ -60,30 +62,30 @@ class _HintPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: aligned ? const Color(0xCC166534) : Colors.black54,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              aligned ? Icons.check_circle : Icons.my_location,
-              color: aligned ? _aligned : Colors.white,
-              size: 18,
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                text,
-                style: const TextStyle(color: Colors.white, fontSize: 15),
+    return Glass(
+      radius: 18,
+      tint: aligned ? const Color(0xB3166534) : const Color(0x80000000),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            aligned ? Icons.check_circle : Icons.my_location,
+            color: aligned ? _aligned : AnglColors.orange,
+            size: 18,
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              text,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

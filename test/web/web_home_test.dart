@@ -25,6 +25,8 @@ void main() {
   ) async {
     await tester.pumpWidget(const AnglWebApp());
 
+    await tester.ensureVisible(find.text('Pilih foto'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Pilih foto'));
     await tester.pumpAndSettle();
 

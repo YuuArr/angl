@@ -1,5 +1,30 @@
 # Catatan Rilis
 
+## [1.4.0] - 2026-12-23
+
+### Baru
+- Tutorial langsung di kamera untuk 25 materi belajar. Buka Belajar foto,
+  pilih materi, lalu ketuk "Mulai tutorial di kamera":
+  - Kartu langkah 1/4, 2/4, dan seterusnya muncul di atas kamera, lengkap
+    dengan animasi contoh gerakan
+  - Langkah dicek otomatis bila bisa: HP lurus, wajah terlihat, objek
+    ditandai, objek atau horizon pas di titik sepertiga. Langkah lain
+    memakai tombol "Sudah" atau "Lewati"
+  - Langkah terakhir: ambil foto (tombol jepret menyala oranye), lalu
+    pilih "Nilai dengan AI" atau belajar materi lain
+- Materi belajar dikelompokkan per kategori: dasar komposisi, komposisi
+  lanjutan, sudut dan perspektif, cahaya dan warna, foto orang
+
+### Diubah
+- Tampilan baru bergaya gelap sinematik dengan aksen oranye senja, di
+  aplikasi dan web:
+  - Kamera: tombol kaca buram, pratinjau bersudut bulat, pilihan mode
+    berupa teks, tombol jepret baru, dan tombol analisis AI bergradasi
+  - Belajar: kartu materi dengan ikon, halaman materi dengan bagian
+    Kenapa dan Latihan bernomor
+  - Web: bar atas dengan tab di layar lebar, halaman analisis, spot, dan
+    Tentang yang baru
+
 ## [1.3.0] - 2026-12-23
 
 ### Baru
