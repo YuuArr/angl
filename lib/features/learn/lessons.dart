@@ -101,6 +101,9 @@ const List<Lesson> lessons = [
       'Atur posisi supaya garis itu mengarah ke objek utama.',
       'Coba garis bantu Diagonal untuk mengecek arahnya.',
     ],
+    anglHelp:
+        'Garis bantu Diagonal dan Segitiga emas. Segitiga emas cocok untuk '
+        'garis miring: taruh objek di titik pertemuan garisnya.',
     tryGrid: GridType.diagonal,
   ),
   Lesson(
@@ -202,11 +205,185 @@ const List<Lesson> lessons = [
         'Foto yang buram di bagian penting, apalagi mata, sulit diperbaiki. '
         'Tangan yang goyang adalah penyebab paling umum.',
     practice: [
-      'Ketuk layar di bagian yang ingin tajam.',
+      'Di kamera bawaan HP, ketuk layar di bagian yang ingin tajam.',
       'Pegang HP dengan dua tangan, siku menempel ke badan.',
       'Di tempat gelap, sandarkan HP atau pakai timer.',
     ],
     anglHelp: 'Mode Sendiri memotret beruntun dan menyimpan yang paling tajam.',
+  ),
+  Lesson(
+    id: 'negative-space',
+    rule: PhotoRule.negativeSpace,
+    title: 'Ruang kosong',
+    why:
+        'Area kosong seperti langit polos, tembok, atau air membuat objek '
+        'kecil justru terlihat menonjol, dan memberi kesan tenang atau luas.',
+    practice: [
+      'Cari latar yang polos dan luas.',
+      'Buat objek utama kecil, sekitar seperlima tinggi foto.',
+      'Taruh objek di salah satu titik rule of thirds, bukan di tengah.',
+    ],
+    tryGrid: GridType.thirds,
+  ),
+  Lesson(
+    id: 'visual-balance',
+    rule: PhotoRule.visualBalance,
+    title: 'Keseimbangan visual',
+    why:
+        'Benda besar, gelap, atau berwarna terang terasa "berat". Foto '
+        'enak dilihat bila beratnya diimbangi, misalnya objek besar di kiri '
+        'dengan objek kecil yang mencolok di kanan.',
+    practice: [
+      'Bayangkan foto sebagai timbangan dengan titik tumpu di tengah.',
+      'Bila satu sisi terlalu berat, geser kamera atau cari objek pengimbang.',
+      'Coba spiral emas: objek utama di pusat lilitan, sisanya mengikuti '
+          'lengkung.',
+    ],
+    anglHelp: 'Garis bantu Spiral emas di kamera.',
+    tryGrid: GridType.goldenSpiral,
+  ),
+  Lesson(
+    id: 'rule-of-odds',
+    rule: PhotoRule.ruleOfOdds,
+    title: 'Jumlah ganjil',
+    why:
+        'Tiga atau lima objek terasa lebih alami daripada dua atau empat. '
+        'Dengan jumlah ganjil, selalu ada satu objek di tengah yang menjadi '
+        'pusat perhatian.',
+    practice: [
+      'Untuk foto bersama, susun 3 orang: satu di tengah sedikit ke depan.',
+      'Untuk benda (cangkir, buah, bunga), ambil 3 dan atur membentuk '
+          'segitiga.',
+    ],
+  ),
+  Lesson(
+    id: 'patterns',
+    rule: PhotoRule.patterns,
+    title: 'Pola dan pengulangan',
+    why:
+        'Bentuk yang berulang, seperti jendela gedung, anak tangga, atau '
+        'barisan kebun teh, menarik bagi mata. Pola makin kuat bila ada satu '
+        'bagian yang memutus pengulangannya.',
+    practice: [
+      'Isi seluruh bingkai dengan pola sampai ke tepi.',
+      'Cari satu "pemutus pola": orang, warna berbeda, atau bentuk lain.',
+      'Foto dari depan dan lurus supaya pola terlihat rapi.',
+    ],
+  ),
+  Lesson(
+    id: 'fill-frame',
+    rule: PhotoRule.fillFrame,
+    title: 'Isi penuh bingkai',
+    why:
+        'Bila objek terlalu kecil dan latarnya ramai, mata bingung harus '
+        'melihat ke mana. Mendekat sampai objek mengisi hampir seluruh foto '
+        'menghilangkan gangguan dan memperlihatkan detail.',
+    practice: [
+      'Maju beberapa langkah, jangan zoom digital bila bisa dihindari.',
+      'Untuk wajah, boleh memotong sedikit dahi, tetapi jangan dagu.',
+      'Cek tepi foto: buang apa pun yang tidak membantu cerita.',
+    ],
+  ),
+  Lesson(
+    id: 'camera-height',
+    rule: PhotoRule.cameraHeight,
+    title: 'Tinggi kamera',
+    why:
+        'Tinggi kamera mengubah kesan. Sejajar mata terasa netral. Dari '
+        'bawah (low angle) membuat objek terlihat besar dan gagah. Dari atas '
+        '(high angle) membuat objek terlihat kecil.',
+    practice: [
+      'Untuk potret biasa, pegang HP setinggi mata atau dada orangnya.',
+      'Untuk anak kecil atau hewan, jongkok sampai sejajar mata mereka.',
+      'Coba foto gedung dari dekat tanah untuk kesan megah.',
+    ],
+  ),
+  Lesson(
+    id: 'lens-distortion',
+    rule: PhotoRule.lensDistortion,
+    title: 'Distorsi lensa',
+    why:
+        'Lensa lebar (0,6× atau 1×) dari jarak dekat membuat bagian yang '
+        'paling dekat ke kamera terlihat besar, misalnya hidung atau tangan. '
+        'Mundur dan pakai zoom 2× atau 3× membuat wajah lebih proporsional.',
+    practice: [
+      'Untuk potret, mundur 2–3 langkah lalu pakai kamera 2× atau 3×.',
+      'Jauhkan wajah orang dari tepi foto, karena distorsi paling kuat di '
+          'sana.',
+      'Untuk selfie, rentangkan tangan sejauh mungkin.',
+    ],
+  ),
+  Lesson(
+    id: 'vertical-lines',
+    rule: PhotoRule.verticalLines,
+    title: 'Garis tegak',
+    why:
+        'Bila HP didongakkan ke atas, gedung terlihat miring ke belakang '
+        'seperti mau jatuh. Garis tegak yang benar-benar tegak membuat foto '
+        'bangunan terlihat rapi dan profesional.',
+    practice: [
+      'Pegang HP tegak lurus, jangan didongakkan.',
+      'Mundur atau cari tempat lebih tinggi supaya seluruh gedung masuk.',
+      'Sejajarkan tepi gedung dengan garis vertikal grid.',
+    ],
+    anglHelp: 'Indikator horizon juga menunjukkan bila HP miring ke samping.',
+    tryGrid: GridType.thirds,
+  ),
+  Lesson(
+    id: 'color-harmony',
+    rule: PhotoRule.colorHarmony,
+    title: 'Harmoni warna',
+    why:
+        'Warna yang serasi membuat foto terasa utuh. Warna berseberangan '
+        '(biru dengan oranye, hijau dengan merah) saling menonjolkan. Warna '
+        'bertetangga (kuning, oranye, merah) terasa tenang.',
+    practice: [
+      'Cari satu warna utama dan maksimal dua warna pendukung.',
+      'Untuk potret, pilih baju yang kontras dengan latar.',
+      'Hindari terlalu banyak warna mencolok dalam satu foto.',
+    ],
+  ),
+  Lesson(
+    id: 'tonal-contrast',
+    rule: PhotoRule.tonalContrast,
+    title: 'Kontras terang-gelap',
+    why:
+        'Mata selalu tertarik ke bagian paling terang dan paling kontras. '
+        'Objek terang di latar gelap (atau sebaliknya) langsung menjadi pusat '
+        'perhatian.',
+    practice: [
+      'Cari objek yang terkena cahaya dengan latar yang teduh.',
+      'Di kamera bawaan HP, ketuk objek lalu turunkan kecerahan sedikit '
+          'supaya bagian terang tidak putih polos.',
+    ],
+  ),
+  Lesson(
+    id: 'subject-separation',
+    rule: PhotoRule.subjectSeparation,
+    title: 'Objek menonjol dari latar',
+    why:
+        'Objek yang warnanya mirip atau menyatu dengan latar akan '
+        'tenggelam. Perbedaan warna, terang, atau jarak membuat objek '
+        '"lepas" dari latarnya.',
+    practice: [
+      'Minta orang maju menjauh dari tembok atau semak di belakangnya.',
+      'Pakai mode Potret di kamera bawaan HP untuk mengaburkan latar.',
+      'Geser posisi sampai latar di belakang kepala polos.',
+    ],
+  ),
+  Lesson(
+    id: 'silhouette',
+    rule: PhotoRule.silhouette,
+    title: 'Siluet',
+    why:
+        'Saat matahari atau lampu terang ada di belakang objek, objek bisa '
+        'dibuat hitam pekat. Bentuknya yang jelas menjadi kekuatan foto, '
+        'terutama saat senja.',
+    practice: [
+      'Hadapkan kamera ke arah sumber cahaya, objek di depannya.',
+      'Di kamera bawaan HP, ketuk langit supaya cahaya diukur dari langit.',
+      'Pilih pose dengan bentuk jelas: tangan dan kaki tidak menempel badan.',
+    ],
   ),
 ];
 

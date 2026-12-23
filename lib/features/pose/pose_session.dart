@@ -104,6 +104,7 @@ class PoseSession extends ChangeNotifier {
       }
       final poses = await _detector.processImage(input);
       if (_controller == null) return;
+      error = null;
       _update(
         poses,
         uprightImageSize(
@@ -113,7 +114,7 @@ class PoseSession extends ChangeNotifier {
         description.lensDirection == CameraLensDirection.front,
       );
     } on PlatformException catch (e) {
-      error = 'Deteksi pose gagal (${e.code}).';
+      error = 'Deteksi pose gagal (${e.code}: ${e.message ?? '-'}).';
     } finally {
       _busy = false;
       _notify();

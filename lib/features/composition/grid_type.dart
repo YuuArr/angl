@@ -20,6 +20,16 @@ enum GridType {
     'Simetri',
     'Untuk bangunan, pantulan air, atau lorong: '
         'samakan sisi kiri dan kanan terhadap garis tengah.',
+  ),
+  goldenSpiral(
+    'Spiral emas',
+    'Letakkan objek utama di pusat lilitan spiral (kanan bawah), lalu biarkan '
+        'bentuk lain di foto mengikuti lengkungnya ke arah sana.',
+  ),
+  goldenTriangle(
+    'Segitiga emas',
+    'Cocok untuk foto dengan garis miring. Susun garis utama mengikuti '
+        'diagonal dan taruh objek di titik pertemuan garis.',
   );
 
   const GridType(this.label, this.tip);

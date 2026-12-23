@@ -15,6 +15,18 @@ enum PhotoRule {
   cropJoints('crop_joints', 'Potongan badan'),
   subjectPlacement('subject_placement', 'Posisi objek'),
   focus('focus', 'Fokus'),
+  negativeSpace('negative_space', 'Ruang kosong'),
+  visualBalance('visual_balance', 'Keseimbangan visual'),
+  ruleOfOdds('rule_of_odds', 'Jumlah ganjil'),
+  patterns('patterns', 'Pola dan pengulangan'),
+  fillFrame('fill_frame', 'Isi penuh bingkai'),
+  cameraHeight('camera_height', 'Tinggi kamera'),
+  lensDistortion('lens_distortion', 'Distorsi lensa'),
+  verticalLines('vertical_lines', 'Garis tegak'),
+  colorHarmony('color_harmony', 'Harmoni warna'),
+  tonalContrast('tonal_contrast', 'Kontras terang-gelap'),
+  subjectSeparation('subject_separation', 'Objek menonjol'),
+  silhouette('silhouette', 'Siluet'),
   other('other', 'Lainnya');
 
   const PhotoRule(this.wire, this.label);

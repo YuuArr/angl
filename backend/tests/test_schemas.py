@@ -49,3 +49,23 @@ def test_at_most_five_suggestions_are_kept_sorted_by_priority():
 
     assert len(a.suggestions) == 5
     assert [s.priority for s in a.suggestions] == sorted(s.priority for s in a.suggestions)
+
+
+def test_new_photography_rules_are_accepted_as_is():
+    from app.schemas import Suggestion
+
+    for rule in [
+        "negative_space",
+        "visual_balance",
+        "rule_of_odds",
+        "patterns",
+        "fill_frame",
+        "camera_height",
+        "lens_distortion",
+        "vertical_lines",
+        "color_harmony",
+        "tonal_contrast",
+        "subject_separation",
+        "silhouette",
+    ]:
+        assert Suggestion(rule=rule, message="x", priority=1).rule == rule

@@ -50,7 +50,7 @@ menilai hasilnya dengan AI.
 **Spot foto Bandung dan Belajar** (menu ⋮)
 - 10 spot di kota dan alam dengan jam terbaik, tips komposisi, dan tombol
   Buka di Google Maps
-- 13 materi aturan fotografi dengan latihan dan tombol "Coba di kamera"
+- 25 materi aturan fotografi dengan latihan dan tombol "Coba di kamera"
 
 **Versi web**: analisis foto dari unggahan, spot Bandung, dan materi belajar.
 

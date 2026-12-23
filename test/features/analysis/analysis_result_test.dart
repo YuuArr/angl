@@ -24,6 +24,16 @@ void main() {
     expect(a.crop, const NormalizedCrop(0.1, 0.0, 0.8, 0.9));
   });
 
+  test('new photography rules are read from their wire names', () {
+    expect(PhotoRule.fromWire('negative_space'), PhotoRule.negativeSpace);
+    expect(PhotoRule.fromWire('vertical_lines'), PhotoRule.verticalLines);
+    expect(PhotoRule.fromWire('silhouette'), PhotoRule.silhouette);
+    expect(
+      PhotoRule.values.map((r) => r.wire).toSet().length,
+      PhotoRule.values.length,
+    );
+  });
+
   test('unknown rules become "other"', () {
     expect(PhotoAnalysis.fromJson(json).suggestions[1].rule, PhotoRule.other);
   });

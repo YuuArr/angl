@@ -20,6 +20,18 @@ Rule = Literal[
     "crop_joints",
     "subject_placement",
     "focus",
+    "negative_space",
+    "visual_balance",
+    "rule_of_odds",
+    "patterns",
+    "fill_frame",
+    "camera_height",
+    "lens_distortion",
+    "vertical_lines",
+    "color_harmony",
+    "tonal_contrast",
+    "subject_separation",
+    "silhouette",
     "other",
 ]
 _RULES = set(Rule.__args__)  # type: ignore[attr-defined]

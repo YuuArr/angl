@@ -30,14 +30,19 @@ _LANDSCAPE = """
 Jenis foto: pemandangan, bangunan, atau suasana tempat.
 Perhatikan: horizon lurus dan tidak di tengah, rule of thirds, leading lines,
 framing alami, foreground-midground-background (kedalaman), simetri,
-rasio langit dan tanah, pencahayaan, dan fokus.
+rasio langit dan tanah, pencahayaan, fokus, ruang kosong, keseimbangan
+visual, pola dan pengulangan, garis tegak bangunan yang miring, tinggi
+kamera, harmoni warna, kontras terang-gelap, dan siluet.
 """
 
 _PORTRAIT = """
 Jenis foto: potret orang.
 Perhatikan: posisi orang terhadap rule of thirds, headroom, jangan memotong
 di sendi (lutut, siku, pergelangan), background bersih (tidak ada tiang atau
-benda "tumbuh" dari kepala), pencahayaan wajah, sudut kamera, dan fokus.
+benda "tumbuh" dari kepala), pencahayaan wajah, sudut dan tinggi kamera,
+distorsi lensa lebar dari jarak dekat (hidung atau tangan terlihat besar),
+objek menonjol dari latar, isi penuh bingkai, jumlah orang ganjil, harmoni
+warna, dan fokus.
 """
 
 

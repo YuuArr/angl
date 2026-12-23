@@ -12,9 +12,18 @@ class GridOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
-      child: CustomPaint(
-        size: Size.infinite,
-        painter: GridPainter(gridLinesFor(type)),
+      child: LayoutBuilder(
+        builder: (context, box) => CustomPaint(
+          size: Size.infinite,
+          painter: GridPainter(
+            gridLinesFor(
+              type,
+              aspectRatio: box.maxHeight > 0 && box.maxWidth.isFinite
+                  ? box.maxWidth / box.maxHeight
+                  : 3 / 4,
+            ),
+          ),
+        ),
       ),
     );
   }

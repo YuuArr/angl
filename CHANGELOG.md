@@ -1,5 +1,19 @@
 # Catatan Rilis
 
+## [1.1.0] - 2026-12-23
+
+### Baru
+- 12 aturan fotografi baru di Belajar dan saran AI: ruang kosong,
+  keseimbangan visual, jumlah ganjil, pola, isi penuh bingkai, tinggi
+  kamera, distorsi lensa, garis tegak, harmoni warna, kontras
+  terang-gelap, objek menonjol, dan siluet
+- Garis bantu Spiral emas dan Segitiga emas
+
+### Perbaikan
+- Deteksi pose gagal dengan `InputImageConverterError` di sebagian HP.
+  Frame kamera NV21 yang barisnya diberi padding sekarang dirapatkan
+  dulu sebelum dikirim ke ML Kit
+
 ## [1.0.1] - 2026-12-23
 
 ### Perbaikan
