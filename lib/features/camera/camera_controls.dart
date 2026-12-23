@@ -13,6 +13,7 @@ class TopControls extends StatelessWidget {
     required this.onToggleHorizon,
     required this.onOpenSpots,
     required this.onOpenHistory,
+    required this.onOpenLearn,
   });
 
   final GridType grid;
@@ -22,6 +23,7 @@ class TopControls extends StatelessWidget {
   final VoidCallback onToggleHorizon;
   final VoidCallback onOpenSpots;
   final VoidCallback onOpenHistory;
+  final VoidCallback onOpenLearn;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +60,13 @@ class TopControls extends StatelessWidget {
               child: const ListTile(
                 leading: Icon(Icons.place),
                 title: Text('Spot foto Bandung'),
+              ),
+            ),
+            PopupMenuItem(
+              value: onOpenLearn,
+              child: const ListTile(
+                leading: Icon(Icons.school),
+                title: Text('Belajar foto'),
               ),
             ),
             PopupMenuItem(

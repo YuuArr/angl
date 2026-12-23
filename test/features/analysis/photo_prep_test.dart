@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:angl/features/analysis/analysis_result.dart';
 import 'package:angl/features/analysis/photo_prep_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -19,6 +20,16 @@ void main() {
     final small = img.encodeJpg(img.Image(width: 400, height: 600));
 
     expect(prepareBytes(small)!.height, 600);
+  });
+
+  test('crop cuts the full-resolution photo to the suggested box', () {
+    final photo = img.encodeJpg(img.Image(width: 1000, height: 800));
+
+    final cropped = cropBytes(photo, const NormalizedCrop(0.1, 0.2, 0.5, 0.5));
+
+    final decoded = img.decodeJpg(cropped!)!;
+    expect((decoded.width, decoded.height), (500, 400));
+    expect(cropBytes(Uint8List(3), const NormalizedCrop(0, 0, 1, 1)), isNull);
   });
 
   test('bytes that are not an image give null', () {

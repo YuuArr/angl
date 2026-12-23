@@ -1,4 +1,5 @@
 import 'package:angl/features/analysis/analysis_client.dart';
+import 'package:angl/features/learn/learn_view.dart';
 import 'package:angl/features/spots/spots_screen.dart';
 import 'package:angl/web/web_about_page.dart';
 import 'package:angl/web/web_analyze_page.dart';
@@ -43,6 +44,7 @@ class _WebHomeState extends State<WebHome> {
     final pages = [
       WebAnalyzePage(client: _client),
       const SpotsView(),
+      const LearnView(),
       const WebAboutPage(),
     ];
     return Scaffold(
@@ -62,6 +64,7 @@ class _WebHomeState extends State<WebHome> {
             label: 'Analisis',
           ),
           NavigationDestination(icon: Icon(Icons.place), label: 'Spot Bandung'),
+          NavigationDestination(icon: Icon(Icons.school), label: 'Belajar'),
           NavigationDestination(
             icon: Icon(Icons.info_outline),
             label: 'Tentang',

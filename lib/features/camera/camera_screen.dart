@@ -6,6 +6,7 @@ import 'package:angl/features/camera/camera_controls.dart';
 import 'package:angl/features/history/history_location.dart';
 import 'package:angl/features/history/history_screen.dart';
 import 'package:angl/features/history/history_store.dart';
+import 'package:angl/features/learn/learn_view.dart';
 import 'package:angl/features/spots/spots_screen.dart';
 import 'package:angl/features/camera/camera_mode.dart';
 import 'package:angl/features/camera/error_view.dart';
@@ -211,6 +212,22 @@ class _CameraScreenState extends State<CameraScreen>
   Future<void> _push(Widget screen) =>
       Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
 
+  /// Membuka materi belajar; "Coba di kamera" memasang garis bantunya.
+  Future<void> _openLearn() async {
+    final grid = await Navigator.push<GridType>(
+      context,
+      MaterialPageRoute(builder: (_) => const LearnScreen()),
+    );
+    if (grid == null || !mounted) return;
+    setState(() {
+      _grid = grid;
+      _showHorizon = true;
+    });
+    if (_mode != CameraMode.composition) {
+      unawaited(_setMode(CameraMode.composition));
+    }
+  }
+
   Future<void> _openHistory() async {
     final store = await _history;
     if (mounted) await _push(HistoryScreen(store: store));
@@ -345,6 +362,7 @@ class _CameraScreenState extends State<CameraScreen>
                     setState(() => _showHorizon = !_showHorizon),
                 onOpenSpots: () => unawaited(_push(const SpotsScreen())),
                 onOpenHistory: () => unawaited(_openHistory()),
+                onOpenLearn: () => unawaited(_openLearn()),
               ),
             ),
             Expanded(child: Center(child: _buildPreview())),

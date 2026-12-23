@@ -1,4 +1,6 @@
 import 'package:angl/features/analysis/analysis_result.dart';
+import 'package:angl/features/learn/learn_view.dart';
+import 'package:angl/features/learn/lessons.dart';
 import 'package:angl/features/pose/pose_overlay.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -103,6 +105,13 @@ class AnalysisDetails extends StatelessWidget {
               leading: CircleAvatar(radius: 14, child: Text('${s.priority}')),
               title: Text(s.message),
               subtitle: Text(s.rule.label),
+              trailing: lessonFor(s.rule) == null
+                  ? null
+                  : const Icon(Icons.school_outlined),
+              onTap: switch (lessonFor(s.rule)) {
+                final lesson? => () => showLessonSheet(context, lesson),
+                null => null,
+              },
             ),
         ],
         if (analysis.crop != null) ...[

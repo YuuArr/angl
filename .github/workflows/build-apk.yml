@@ -3,6 +3,7 @@ name: Build APK
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -32,7 +33,7 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Test
-        run: python -m pytest -q
+        run: python -m pytest -q --cov=app --cov-report=term-missing --cov-fail-under=85
 
   build:
     runs-on: ubuntu-latest
@@ -60,7 +61,11 @@ jobs:
         run: flutter analyze
 
       - name: Test
-        run: flutter test
+        run: flutter test --coverage
+
+      # Batas minimum coverage, di luar kode yang butuh kamera sungguhan.
+      - name: Coverage
+        run: python3 tool/check_coverage.py 80
 
       # Alamat server AI diambil dari Settings > Secrets and variables >
       # Actions: variabel ANGL_API_URL dan secret ANGL_APP_TOKEN.
@@ -71,6 +76,7 @@ jobs:
           ANGL_APP_TOKEN: ${{ secrets.ANGL_APP_TOKEN }}
         run: >-
           flutter build apk --release
+          --build-number=${{ github.run_number }}
           --dart-define=ANGL_API_URL="$ANGL_API_URL"
           --dart-define=ANGL_APP_TOKEN="$ANGL_APP_TOKEN"
 
@@ -93,3 +99,15 @@ jobs:
             --title "Angl (build terbaru)" \
             --notes "Build otomatis dari commit ${GITHUB_SHA::7}. Unduh angl.apk lalu pasang di HP Android." \
             --prerelease
+
+      # Rilis bernomor (misalnya v1.0.0) saat tag v* di-push.
+      # Catatan rilis diambil dari bagian versi itu di CHANGELOG.md.
+      - name: Publish versioned release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk "angl-$TAG.apk"
+          awk -v v="## [${TAG#v}]" 'index($0, v) == 1 {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
+          gh release create "$TAG" "angl-$TAG.apk" --title "Angl $TAG" --notes-file notes.md
