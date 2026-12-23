@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math';
 
+import 'package:angl/features/aim/aim_controller.dart';
 import 'package:angl/features/aim/aim_overlay.dart';
 import 'package:angl/features/analysis/analysis_client.dart';
 import 'package:angl/features/analysis/analysis_screen.dart';
@@ -28,6 +30,7 @@ import 'package:angl/features/self_shoot/voice_coach.dart';
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:sensors_plus/sensors_plus.dart';
 import 'package:gal/gal.dart' show GalException;
 import 'package:material_ui/material_ui.dart';
 
@@ -45,6 +48,13 @@ class _CameraScreenState extends State<CameraScreen>
     with WidgetsBindingObserver {
   final Stream<HorizonReading?> _horizon = horizonStream().asBroadcastStream();
   late final PoseSession _pose = PoseSession(onAutoCapture: _onAutoCapture);
+  final AimController _aim = AimController(
+    onAligned: () => unawaited(HapticFeedback.selectionClick()),
+  );
+  StreamSubscription<GyroscopeEvent>? _gyroSub;
+  StreamSubscription<AccelerometerEvent>? _accelSub;
+  DateTime? _lastGyro;
+  Accel? _gravity;
   final VoiceCoach _voice = VoiceCoach();
   final AnalysisClient _analysisClient = AnalysisClient();
   late final Future<HistoryStore> _history = openDeviceHistory();
@@ -71,7 +81,9 @@ class _CameraScreenState extends State<CameraScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _pose.addListener(_coachPose);
+    _pose
+      ..addListener(_coachPose)
+      ..addListener(_feedAim);
     unawaited(_voice.init());
     unawaited(_start());
   }
@@ -82,8 +94,13 @@ class _CameraScreenState extends State<CameraScreen>
     final controller = _controller;
     _controller = null;
     unawaited(_pose.stop().then((_) => controller?.dispose()));
-    _pose.removeListener(_coachPose);
+    _pose
+      ..removeListener(_coachPose)
+      ..removeListener(_feedAim);
     _pose.dispose();
+    unawaited(_gyroSub?.cancel());
+    unawaited(_accelSub?.cancel());
+    _aim.dispose();
     _self.dispose();
     unawaited(_voice.stop());
     super.dispose();
@@ -152,6 +169,7 @@ class _CameraScreenState extends State<CameraScreen>
         return;
       }
       setState(() => _controller = controller);
+      _syncAim();
       if (_detecting) await _pose.start(controller);
       return;
     }
@@ -177,6 +195,7 @@ class _CameraScreenState extends State<CameraScreen>
     if (mode == _mode) return;
     _self.cancel();
     setState(() => _mode = mode);
+    _syncAim();
     // Di Mode Sendiri, pose yang cocok memicu hitung mundur.
     if (mode == CameraMode.self && !_pose.autoCapture) {
       _pose.toggleAutoCapture();
@@ -203,7 +222,61 @@ class _CameraScreenState extends State<CameraScreen>
 
   void _toggleAim() {
     setState(() => _aimOn = !_aimOn);
+    _syncAim();
     unawaited(_syncDetection());
+  }
+
+  void _feedAim() => _aim.updateFace(_pose.eyesNormalized);
+
+  bool get _frontCamera =>
+      _cameras.isNotEmpty &&
+      _cameras[_cameraIndex].lensDirection == CameraLensDirection.front;
+
+  /// Menyesuaikan titik arah dengan mode dan kamera, dan menyalakan sensor
+  /// gerak hanya saat titik arah pemandangan dipakai.
+  void _syncAim() {
+    final scene = _aimOn && _mode == CameraMode.composition && !_frontCamera;
+    _aim.setContext(
+      scene: _mode == CameraMode.composition,
+      frontCamera: _frontCamera,
+    );
+    if (scene && _gyroSub == null) {
+      _lastGyro = null;
+      _gyroSub = gyroscopeEventStream(
+        samplingPeriod: SensorInterval.gameInterval,
+      ).listen(_onGyro, onError: (Object _) {});
+      _accelSub = accelerometerEventStream(
+        samplingPeriod: SensorInterval.gameInterval,
+      ).listen(_onAccel, onError: (Object _) {});
+    } else if (!scene && _gyroSub != null) {
+      unawaited(_gyroSub?.cancel());
+      unawaited(_accelSub?.cancel());
+      _gyroSub = null;
+      _accelSub = null;
+    }
+  }
+
+  void _onGyro(GyroscopeEvent e) {
+    final last = _lastGyro;
+    _lastGyro = e.timestamp;
+    if (last == null) return;
+    final seconds = e.timestamp.difference(last).inMicroseconds / 1e6;
+    // Jeda panjang (misalnya aplikasi di latar belakang) tidak dihitung.
+    if (seconds <= 0 || seconds > 0.2) return;
+    _aim.rotate(wx: e.x, wy: e.y, seconds: seconds);
+  }
+
+  void _onAccel(AccelerometerEvent e) {
+    final g = smoothAccel(_gravity, (x: e.x, y: e.y, z: e.z));
+    _gravity = g;
+    _aim.updateGravity(g);
+  }
+
+  void _onPreviewTap(TapUpDetails d, Size size) {
+    if (!_aimOn || _mode != CameraMode.composition) return;
+    _aim.tap(
+      Point(d.localPosition.dx / size.width, d.localPosition.dy / size.height),
+    );
   }
 
   void _onAutoCapture() {
@@ -471,24 +544,32 @@ class _CameraScreenState extends State<CameraScreen>
     }
     return CameraPreview(
       controller,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          GridOverlay(type: _grid),
-          if (_showHorizon) HorizonLevel(readings: _horizon),
-          if (_mode.usesPose) PoseOverlay(session: _pose),
-          if (_aimOn)
-            AimOverlay(
-              listenable: _pose,
-              eye: () => _pose.eyesNormalized,
-              frontCamera:
-                  controller.description.lensDirection ==
-                  CameraLensDirection.front,
-              error: _mode.usesPose ? null : () => _pose.error,
-            ),
-          if (_mode == CameraMode.self) SelfStatusOverlay(controller: _self),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (d) => _onPreviewTap(d, box.biggest),
+          onLongPress: _aim.clearSubject,
+          child: _previewLayers(),
+        ),
       ),
+    );
+  }
+
+  Widget _previewLayers() {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        GridOverlay(type: _grid),
+        if (_showHorizon) HorizonLevel(readings: _horizon),
+        if (_mode.usesPose) PoseOverlay(session: _pose),
+        if (_aimOn)
+          AimOverlay(
+            controller: _aim,
+            frontCamera: _frontCamera,
+            error: _mode.usesPose ? null : () => _pose.error,
+          ),
+        if (_mode == CameraMode.self) SelfStatusOverlay(controller: _self),
+      ],
     );
   }
 }

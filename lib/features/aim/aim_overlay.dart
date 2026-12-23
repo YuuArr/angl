@@ -1,80 +1,46 @@
-import 'dart:async';
-import 'dart:math';
-
-import 'package:angl/features/aim/aim_guide.dart';
-import 'package:flutter/services.dart';
+import 'package:angl/features/aim/aim_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 const Color _aligned = Color(0xFF4ADE80);
-const Color _eyeColor = Color(0xFFF97316);
+const Color _pointColor = Color(0xFFF97316);
 
-/// Titik target rule of thirds untuk mata, posisi mata sekarang, dan
-/// arahan untuk menggeser HP. HP bergetar sekali saat mata sudah pas.
-class AimOverlay extends StatefulWidget {
+/// Menggambar titik arah dari [controller]: target, posisi wajah, objek,
+/// atau horizon sekarang, dan kalimat arahannya.
+class AimOverlay extends StatelessWidget {
   const AimOverlay({
     super.key,
-    required this.listenable,
-    required this.eye,
+    required this.controller,
     required this.frontCamera,
     this.error,
   });
 
-  /// Diberi tahu setiap kali posisi mata berubah.
-  final Listenable listenable;
-
-  /// Posisi mata ternormalisasi (0..1), null bila wajah tidak terlihat.
-  final Point<double>? Function() eye;
+  final AimController controller;
   final bool frontCamera;
 
-  /// Pesan error deteksi, ditampilkan bila tidak ada banner lain.
+  /// Pesan error deteksi, ditampilkan bila belum ada acuan.
   final String? Function()? error;
-
-  @override
-  State<AimOverlay> createState() => _AimOverlayState();
-}
-
-class _AimOverlayState extends State<AimOverlay> {
-  Point<double>? _target;
-  bool _wasAligned = false;
-
-  AimGuide? _guide() {
-    final eye = widget.eye();
-    if (eye == null) return null;
-    final target = aimTargetFor(eye, previous: _target);
-    _target = target;
-    final guide = aimGuide(eye, target);
-    if (guide.aligned && !_wasAligned) {
-      unawaited(HapticFeedback.selectionClick());
-    }
-    _wasAligned = guide.aligned;
-    return guide;
-  }
 
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: ListenableBuilder(
-        listenable: widget.listenable,
+        listenable: controller,
         builder: (context, _) {
-          final guide = _guide();
+          final view = controller.view;
           return Stack(
             fit: StackFit.expand,
             children: [
-              if (guide != null) CustomPaint(painter: _AimPainter(guide)),
+              if (view != null) CustomPaint(painter: _AimPainter(view)),
               Positioned(
                 left: 12,
                 right: 12,
                 bottom: 12,
                 child: Center(
                   child: _HintPill(
-                    text: guide == null
-                        ? widget.error?.call() ??
-                              'Arahkan kamera ke wajah untuk titik arah'
-                        : aimHintText(
-                            guide.hint,
-                            frontCamera: widget.frontCamera,
-                          ),
-                    aligned: guide?.aligned ?? false,
+                    text: view == null
+                        ? error?.call() ?? controller.idleText
+                        : aimViewText(view, frontCamera: frontCamera),
+                    aligned: view?.guide.aligned ?? false,
                   ),
                 ),
               ),
@@ -124,20 +90,30 @@ class _HintPill extends StatelessWidget {
 }
 
 class _AimPainter extends CustomPainter {
-  _AimPainter(this.guide);
+  _AimPainter(this.view);
 
-  final AimGuide guide;
+  final AimView view;
+
+  static final Paint _shadow = Paint()
+    ..color = const Color(0x55000000)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 5;
 
   @override
   void paint(Canvas canvas, Size size) {
-    Offset map(Point<double> p) => Offset(p.x * size.width, p.y * size.height);
-    final target = map(guide.target);
-    final eye = map(guide.eye);
+    final guide = view.guide;
+    Offset map(double x, double y) => Offset(x * size.width, y * size.height);
+    final target = map(guide.target.x, guide.target.y);
+    final point = map(guide.eye.x, guide.eye.y);
     final color = guide.aligned ? _aligned : Colors.white;
 
+    if (view.subject == AimSubject.horizon) {
+      _paintHorizon(canvas, size, point.dy, target.dy, color);
+      return;
+    }
     if (!guide.aligned) {
       canvas.drawLine(
-        eye,
+        point,
         target,
         Paint()
           ..color = Colors.white70
@@ -145,14 +121,7 @@ class _AimPainter extends CustomPainter {
       );
     }
     canvas
-      ..drawCircle(
-        target,
-        22,
-        Paint()
-          ..color = const Color(0x55000000)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 5,
-      )
+      ..drawCircle(target, 22, _shadow)
       ..drawCircle(
         target,
         22,
@@ -162,9 +131,9 @@ class _AimPainter extends CustomPainter {
           ..strokeWidth = 3,
       )
       ..drawCircle(target, 4, Paint()..color = color)
-      ..drawCircle(eye, 8, Paint()..color = _eyeColor)
+      ..drawCircle(point, 8, Paint()..color = _pointColor)
       ..drawCircle(
-        eye,
+        point,
         8,
         Paint()
           ..color = Colors.white
@@ -173,9 +142,45 @@ class _AimPainter extends CustomPainter {
       );
   }
 
+  /// Garis target putus-putus di sepertiga layar dan garis oranye di
+  /// perkiraan horizon.
+  void _paintHorizon(
+    Canvas canvas,
+    Size size,
+    double horizonY,
+    double targetY,
+    Color color,
+  ) {
+    final dash = Paint()
+      ..color = color
+      ..strokeWidth = 3;
+    for (var x = 0.0; x < size.width; x += 24) {
+      canvas.drawLine(
+        Offset(x, targetY),
+        Offset((x + 14).clamp(0, size.width), targetY),
+        dash,
+      );
+    }
+    if (view.guide.aligned) return;
+    final line = Paint()
+      ..color = _pointColor
+      ..strokeWidth = 3;
+    canvas.drawLine(Offset(0, horizonY), Offset(size.width, horizonY), line);
+    final arrowX = size.width / 2;
+    final up = targetY < horizonY;
+    canvas.drawLine(
+      Offset(arrowX, horizonY),
+      Offset(arrowX, targetY + (up ? 10 : -10)),
+      Paint()
+        ..color = Colors.white70
+        ..strokeWidth = 2,
+    );
+  }
+
   @override
   bool shouldRepaint(_AimPainter old) =>
-      old.guide.eye != guide.eye ||
-      old.guide.target != guide.target ||
-      old.guide.hint != guide.hint;
+      old.view.subject != view.subject ||
+      old.view.guide.eye != view.guide.eye ||
+      old.view.guide.target != view.guide.target ||
+      old.view.guide.hint != view.guide.hint;
 }

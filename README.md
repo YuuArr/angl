@@ -26,7 +26,8 @@ menilai hasilnya dengan AI.
 ## Fitur
 
 **Kamera dan komposisi**
-- Titik arah: target rule of thirds untuk mata, dengan arahan geser HP
+- Titik arah: target rule of thirds untuk mata, objek yang diketuk (dilacak
+  dengan giroskop), atau horizon (dari kemiringan HP), dengan arahan geser HP
 - Garis bantu rule of thirds, golden ratio, diagonal, simetri, spiral emas, dan segitiga emas, dengan
   penjelasan kapan dipakai
 - Penanda horizon dari akselerometer, hijau saat HP lurus (toleransi 1°)

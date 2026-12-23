@@ -1,5 +1,16 @@
 # Catatan Rilis
 
+## [1.3.0] - 2026-12-23
+
+### Baru
+- Titik arah untuk pemandangan di mode Komposisi (kamera belakang):
+  - Horizon otomatis: garis oranye menunjukkan perkiraan horizon dari
+    kemiringan HP, garis putus-putus menunjukkan garis sepertiga tujuannya
+  - Ketuk objek utama di layar untuk menandainya. Titiknya ikut bergeser
+    saat HP digerakkan (dihitung dari giroskop) dan diarahkan ke titik
+    rule of thirds terdekat. Tekan lama layar untuk menghapus tanda
+  - Urutan acuan: objek yang diketuk, lalu wajah, lalu horizon
+
 ## [1.2.0] - 2026-12-23
 
 ### Baru
