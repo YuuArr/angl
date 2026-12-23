@@ -1,5 +1,13 @@
 # Catatan Rilis
 
+## [1.0.1] - 2026-12-23
+
+### Perbaikan
+- Aplikasi langsung tertutup saat dibuka. Penyebabnya: R8 membuang
+  konstruktor database WorkManager (Room). Aturan R8 ditambahkan
+- Bila aplikasi crash di sisi Android, sekarang tampil layar laporan
+  crash yang bisa disalin atau dibagikan, bukan langsung keluar
+
 ## [1.0.0] - 2026-12-23
 
 Rilis pertama Angl.
