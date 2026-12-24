@@ -28,6 +28,7 @@ void main() {
                 onOpenSpots: () {},
                 onOpenHistory: () {},
                 onOpenLearn: () {},
+                onOpenAbout: () {},
               ),
             ),
           ),

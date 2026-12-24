@@ -1,3 +1,4 @@
+import 'package:angl/features/about/credits.dart';
 import 'package:angl/ui/app_theme.dart';
 import 'package:angl/ui/glass.dart';
 import 'package:material_ui/material_ui.dart';
@@ -91,6 +92,15 @@ class WebAboutPage extends StatelessWidget {
             );
           },
         ),
+        const SizedBox(height: 28),
+        Text(
+          'DIBUAT OLEH',
+          style: text.labelSmall?.copyWith(color: AnglColors.orange),
+        ),
+        const SizedBox(height: 4),
+        Text(appAuthor, style: text.titleLarge),
+        const SizedBox(height: 6),
+        Text(aiCredit, style: text.bodySmall),
         const SizedBox(height: 24),
         Text(
           'Foto yang dianalisis diperkecil dan dibuang metadatanya, lalu '

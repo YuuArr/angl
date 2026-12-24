@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:angl/features/about/about_sheet.dart';
 import 'package:angl/features/aim/aim_controller.dart';
 import 'package:angl/features/aim/aim_overlay.dart';
 import 'package:angl/features/analysis/analysis_client.dart';
@@ -570,6 +571,15 @@ class _CameraScreenState extends State<CameraScreen>
                 onOpenSpots: () => unawaited(_push(const SpotsScreen())),
                 onOpenHistory: () => unawaited(_openHistory()),
                 onOpenLearn: () => unawaited(_openLearn()),
+                onOpenAbout: () => unawaited(
+                  showModalBottomSheet<void>(
+                    context: context,
+                    showDragHandle: true,
+                    isScrollControlled: true,
+                    builder: (_) =>
+                        const SingleChildScrollView(child: AboutSheet()),
+                  ),
+                ),
               ),
             ),
             Expanded(

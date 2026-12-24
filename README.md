@@ -11,6 +11,10 @@ orang lain, memotret diri sendiri dengan tripod, maupun memotret pemandangan.
 - **Spesifikasi produk:** [docs/SPEC.md](docs/SPEC.md)
 - **Catatan rilis:** [CHANGELOG.md](CHANGELOG.md)
 
+**Dibuat oleh Yudis Jalu Wicaksono** ([GitHub](https://github.com/YuuArr)).
+Dikembangkan dengan bantuan Claude (AI). Ide, desain produk, pengujian di
+perangkat, dan keputusan akhir oleh Yudis Jalu Wicaksono.
+
 | Analisis AI (web) | Spot foto Bandung | Belajar foto |
 |---|---|---|
 | ![Analisis](docs/screenshots/web-analisis.png) | ![Spot](docs/screenshots/web-spot.png) | ![Belajar](docs/screenshots/web-belajar.png) |

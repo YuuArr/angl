@@ -22,6 +22,7 @@ class TopControls extends StatelessWidget {
     required this.onOpenSpots,
     required this.onOpenHistory,
     required this.onOpenLearn,
+    required this.onOpenAbout,
   });
 
   final GridType grid;
@@ -36,6 +37,7 @@ class TopControls extends StatelessWidget {
   final VoidCallback onOpenSpots;
   final VoidCallback onOpenHistory;
   final VoidCallback onOpenLearn;
+  final VoidCallback onOpenAbout;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +93,7 @@ class TopControls extends StatelessWidget {
                 _item(onOpenHistory, Icons.history, 'Riwayat analisis'),
                 if (grid != GridType.none)
                   _item(onShowTip, Icons.help_outline, 'Tentang garis ini'),
+                _item(onOpenAbout, Icons.info_outline, 'Tentang Angl'),
               ],
             ),
           ),

@@ -1,5 +1,13 @@
 # Catatan Rilis
 
+## [1.5.1] - 2026-12-24
+
+### Baru
+- Halaman "Tentang Angl" di menu ⋮ kamera berisi nama pembuat (Yudis Jalu
+  Wicaksono), pernyataan bantuan AI, tautan GitHub, dan Sumber & riset
+- Nama pembuat juga tampil di halaman Tentang versi web, README, dan
+  LICENSE
+
 ## [1.5.0] - 2026-12-24
 
 ### Baru
