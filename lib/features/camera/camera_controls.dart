@@ -4,6 +4,10 @@ import 'package:angl/ui/app_theme.dart';
 import 'package:angl/ui/glass.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Ukuran tombol bulat dan jarak antartombol di bar atas.
+const double _button = 40;
+const double _gap = 6;
+
 /// Bar atas: garis bantu, belajar, titik arah, horizon, dan menu.
 class TopControls extends StatelessWidget {
   const TopControls({
@@ -37,42 +41,46 @@ class TopControls extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Flexible(
-          child: _GridPill(
-            label: grid.label,
-            onTap: onNextGrid,
-            onLongPress: grid == GridType.none ? null : onShowTip,
+        // Pill mengisi sisa ruang supaya nama garis tidak terpotong.
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: _GridPill(
+              label: grid.label,
+              onTap: onNextGrid,
+              onLongPress: grid == GridType.none ? null : onShowTip,
+            ),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: _gap),
         GlassIconButton(
           icon: Icons.school,
           tooltip: 'Belajar foto',
           onPressed: onOpenLearn,
-          size: 42,
+          size: _button,
           iconColor: AnglColors.orange,
         ),
-        const Spacer(),
+        const SizedBox(width: _gap),
         GlassIconButton(
           icon: Icons.my_location,
           tooltip: aimOn ? 'Sembunyikan titik arah' : 'Tampilkan titik arah',
           onPressed: onToggleAim,
           active: aimOn,
-          size: 42,
+          size: _button,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: _gap),
         GlassIconButton(
           icon: Icons.straighten,
           tooltip: showHorizon ? 'Sembunyikan horizon' : 'Tampilkan horizon',
           onPressed: onToggleHorizon,
           active: showHorizon,
-          size: 42,
+          size: _button,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: _gap),
         Glass(
-          radius: 21,
+          radius: _button / 2,
           child: SizedBox.square(
-            dimension: 42,
+            dimension: _button,
             child: PopupMenuButton<VoidCallback>(
               tooltip: 'Menu',
               icon: const Icon(Icons.more_vert, color: Colors.white, size: 21),
@@ -127,20 +135,24 @@ class _GridPill extends StatelessWidget {
             onTap: onTap,
             onLongPress: onLongPress,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Icons.grid_on, color: Colors.white, size: 18),
                   const SizedBox(width: 8),
+                  // Mengecil bila ruang sempit atau font HP besar,
+                  // supaya nama garis tidak pernah terpotong.
                   Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),

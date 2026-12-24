@@ -1,5 +1,12 @@
 # Catatan Rilis
 
+## [1.4.1] - 2026-12-24
+
+### Diperbaiki
+- Nama garis bantu di bar atas kamera tidak lagi terpotong ("S…") di layar
+  HP. Tombol bar atas dirapatkan, dan nama garis mengecil sendiri bila
+  ruangnya sempit atau ukuran font HP besar
+
 ## [1.4.0] - 2026-12-23
 
 ### Baru
