@@ -5,14 +5,18 @@ import 'package:angl/features/aim/scene_geometry.dart';
 import 'package:angl/features/horizon/horizon_math.dart';
 import 'package:flutter/foundation.dart';
 
-/// Apa yang sedang diarahkan ke titik target.
-enum AimSubject { face, object, horizon }
+/// Apa yang sedang diarahkan ke titik target. [object] adalah objek yang
+/// diketuk, [detected] objek yang ditemukan otomatis oleh deteksi objek.
+enum AimSubject { face, object, detected, horizon }
 
 class AimView {
-  const AimView({required this.subject, required this.guide});
+  const AimView({required this.subject, required this.guide, this.label});
 
   final AimSubject subject;
   final AimGuide guide;
+
+  /// Nama kategori objek yang terdeteksi, misalnya "Tanaman".
+  final String? label;
 }
 
 const double _objectTolerance = 0.04;
@@ -24,8 +28,8 @@ const double _offScreenMargin = 0.25;
 /// Menggabungkan semua acuan titik arah: wajah dari deteksi pose, objek
 /// yang diketuk (dilacak dengan giroskop), dan horizon (dari gravitasi).
 ///
-/// Di mode pemandangan urutannya objek, wajah, lalu horizon. Di luar mode
-/// itu hanya wajah.
+/// Di mode pemandangan urutannya objek yang diketuk, wajah, objek yang
+/// terdeteksi otomatis, lalu horizon. Di luar mode itu hanya wajah.
 class AimController extends ChangeNotifier {
   AimController({this.fov = defaultBackFov, this.onAligned});
 
@@ -43,6 +47,10 @@ class AimController extends ChangeNotifier {
   ViewAngles? _object;
   Point<double>? _objectTarget;
 
+  Point<double>? _detected;
+  String? _detectedLabel;
+  Point<double>? _detectedTarget;
+
   Accel? _gravity;
   double? _horizonTarget;
 
@@ -54,7 +62,7 @@ class AimController extends ChangeNotifier {
   bool get _sceneActive => _scene && !_front;
 
   String get idleText => _sceneActive
-      ? 'Ketuk objek utama, atau arahkan ke wajah, untuk titik arah'
+      ? 'Arahkan ke objek atau wajah, atau ketuk objek utama'
       : 'Arahkan kamera ke wajah untuk titik arah';
 
   /// [scene] true di mode Komposisi; kamera depan tidak memakai objek dan
@@ -62,7 +70,18 @@ class AimController extends ChangeNotifier {
   void setContext({required bool scene, required bool frontCamera}) {
     _scene = scene;
     _front = frontCamera;
-    if (!_sceneActive) _object = null;
+    if (!_sceneActive) {
+      _object = null;
+      _detected = null;
+    }
+    _recompute();
+  }
+
+  /// Pusat objek utama dari deteksi objek (0..1), null bila tidak ada.
+  void updateDetected(Point<double>? center, {String? label}) {
+    if (!_sceneActive && center != null) return;
+    _detected = center;
+    _detectedLabel = label;
     _recompute();
   }
 
@@ -123,7 +142,18 @@ class AimController extends ChangeNotifier {
       _faceTarget = target;
       return AimView(subject: AimSubject.face, guide: aimGuide(face, target));
     }
-    return _sceneActive ? _horizonView() : null;
+    if (!_sceneActive) return null;
+    final detected = _detected;
+    if (detected != null) {
+      final target = thirdsTargetFor(detected, previous: _detectedTarget);
+      _detectedTarget = target;
+      return AimView(
+        subject: AimSubject.detected,
+        guide: aimGuide(detected, target, tolerance: _objectTolerance),
+        label: _detectedLabel,
+      );
+    }
+    return _horizonView();
   }
 
   AimView? _objectView() {
@@ -165,13 +195,11 @@ class AimController extends ChangeNotifier {
 String aimViewText(AimView view, {required bool frontCamera}) =>
     switch (view.subject) {
       AimSubject.face => aimHintText(view.guide.hint, frontCamera: frontCamera),
-      AimSubject.object => switch (view.guide.hint) {
-        AimHint.aligned => 'Pas! Objek di titik. Jepret sekarang',
-        AimHint.moveRight => 'Geser HP ke kanan',
-        AimHint.moveLeft => 'Geser HP ke kiri',
-        AimHint.raise => 'Arahkan HP sedikit ke atas',
-        AimHint.lower => 'Arahkan HP sedikit ke bawah',
-      },
+      AimSubject.object => _objectText(view.guide.hint, 'Objek'),
+      AimSubject.detected => _objectText(
+        view.guide.hint,
+        view.label ?? 'Objek',
+      ),
       AimSubject.horizon => switch (view.guide.hint) {
         AimHint.aligned => 'Pas! Horizon di garis sepertiga',
         AimHint.raise => 'Arahkan HP sedikit ke atas',
@@ -180,3 +208,11 @@ String aimViewText(AimView view, {required bool frontCamera}) =>
         AimHint.moveRight || AimHint.moveLeft => 'Luruskan HP',
       },
     };
+
+String _objectText(AimHint hint, String name) => switch (hint) {
+  AimHint.aligned => 'Pas! $name di titik. Jepret sekarang',
+  AimHint.moveRight => '$name: geser HP ke kanan',
+  AimHint.moveLeft => '$name: geser HP ke kiri',
+  AimHint.raise => '$name: arahkan HP sedikit ke atas',
+  AimHint.lower => '$name: arahkan HP sedikit ke bawah',
+};

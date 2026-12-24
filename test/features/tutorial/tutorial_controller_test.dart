@@ -165,4 +165,16 @@ void main() {
       expect(TutorialCheck.photo.isMetBy(all), isFalse);
     });
   });
+
+  test(
+    'a detected object counts for the on-thirds step but not for tapping',
+    () {
+      const detected = TutorialSignals(
+        aim: AimSubject.detected,
+        aimAligned: true,
+      );
+      expect(TutorialCheck.objectOnThirds.isMetBy(detected), isTrue);
+      expect(TutorialCheck.objectTapped.isMetBy(detected), isFalse);
+    },
+  );
 }

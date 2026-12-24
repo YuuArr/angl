@@ -32,7 +32,8 @@ void main() {
     setUp(() => aim.setContext(scene: true, frontCamera: false));
 
     test('idle text invites tapping the main object', () {
-      expect(aim.idleText, contains('Ketuk'));
+      expect(aim.idleText, contains('ketuk'));
+      expect(aim.idleText, contains('objek'));
     });
 
     test('shows the horizon guide when the phone is upright', () {
@@ -52,6 +53,61 @@ void main() {
 
       expect(aim.view!.subject, AimSubject.object);
       expect(aim.view!.guide.target, const Point(2 / 3, 2 / 3));
+    });
+
+    test('a detected object wins over the horizon', () {
+      aim
+        ..updateGravity((x: 0, y: 9.8, z: 0))
+        ..updateDetected(const Point(0.25, 0.3), label: 'Tanaman');
+
+      final view = aim.view!;
+      expect(view.subject, AimSubject.detected);
+      expect(view.label, 'Tanaman');
+      expect(view.guide.target, const Point(1 / 3, 1 / 3));
+    });
+
+    test('a face wins over a detected object', () {
+      aim
+        ..updateDetected(const Point(0.25, 0.3))
+        ..updateFace(const Point(0.6, 0.4));
+
+      expect(aim.view!.subject, AimSubject.face);
+    });
+
+    test('a tapped object wins over a detected one', () {
+      aim
+        ..updateDetected(const Point(0.25, 0.3))
+        ..tap(const Point(0.7, 0.75));
+
+      expect(aim.view!.subject, AimSubject.object);
+    });
+
+    test('the detected target does not flip near the middle', () {
+      aim.updateDetected(const Point(0.4, 0.4));
+      expect(aim.view!.guide.target, const Point(1 / 3, 1 / 3));
+
+      aim.updateDetected(const Point(0.55, 0.55));
+      expect(aim.view!.guide.target, const Point(1 / 3, 1 / 3));
+
+      aim.updateDetected(const Point(0.62, 0.62));
+      expect(aim.view!.guide.target, const Point(2 / 3, 2 / 3));
+    });
+
+    test('losing the detected object falls back to the horizon', () {
+      aim
+        ..updateGravity((x: 0, y: 9.8, z: 0))
+        ..updateDetected(const Point(0.25, 0.3))
+        ..updateDetected(null);
+
+      expect(aim.view!.subject, AimSubject.horizon);
+    });
+
+    test('detected objects are ignored outside scene mode', () {
+      aim
+        ..setContext(scene: false, frontCamera: false)
+        ..updateDetected(const Point(0.25, 0.3));
+
+      expect(aim.view, isNull);
     });
 
     test('turning the phone moves the tapped object on screen', () {

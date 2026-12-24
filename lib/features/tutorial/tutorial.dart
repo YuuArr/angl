@@ -44,7 +44,9 @@ enum TutorialCheck {
     face => s.faceVisible,
     faceOnThirds => s.aim == AimSubject.face && s.aimAligned,
     objectTapped => s.aim == AimSubject.object,
-    objectOnThirds => s.aim == AimSubject.object && s.aimAligned,
+    objectOnThirds =>
+      (s.aim == AimSubject.object || s.aim == AimSubject.detected) &&
+          s.aimAligned,
     horizonOnThirds => s.aim == AimSubject.horizon && s.aimAligned,
   };
 

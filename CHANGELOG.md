@@ -1,5 +1,28 @@
 # Catatan Rilis
 
+## [1.6.0] - 2026-12-24
+
+### Baru
+- Deteksi objek otomatis di mode Komposisi (kamera belakang): ML Kit
+  Object Detection, berjalan di HP tanpa internet, menemukan objek utama
+  dan melacaknya dari gambar. Titik arah langsung mengarahkannya ke titik
+  sepertiga terdekat, lengkap dengan kategorinya (Makanan, Tanaman,
+  Barang, Pakaian, Tempat). Tidak perlu mengetuk layar lagi
+  - Urutan acuan: objek yang diketuk, wajah, objek terdeteksi, lalu horizon
+  - Langkah tutorial "objek di titik sepertiga" juga terpenuhi oleh objek
+    yang terdeteksi otomatis
+- Peringatan blur di semua mode:
+  - "HP goyang": giroskop mendeteksi HP berputar lebih dari 0,5 rad/s
+    selama 0,3 detik
+  - "Gambar buram": ketajaman bagian tengah gambar (ragam Laplacian)
+    turun di bawah 40% dari puncaknya 2 detik terakhir, selama 0,6 detik.
+    Pemandangan polos yang memang sedikit detailnya tidak dinilai
+
+### Diubah
+- Stream kamera kini selalu berjalan selama kamera terbuka, supaya
+  peringatan blur tetap aktif. Deteksi pose tetap hanya berjalan bila
+  mode atau titik arah memerlukannya
+
 ## [1.5.2] - 2026-12-24
 
 ### Diubah

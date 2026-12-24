@@ -239,7 +239,9 @@ const List<Lesson> lessons = [
       'Pegang HP dengan dua tangan, siku menempel ke badan.',
       'Di tempat gelap, sandarkan HP atau pakai timer.',
     ],
-    anglHelp: 'Mode Sendiri memotret beruntun dan menyimpan yang paling tajam.',
+    anglHelp:
+        'Angl memperingatkan saat HP goyang atau gambar buram, dan Mode '
+        'Sendiri memotret beruntun lalu menyimpan yang paling tajam.',
   ),
   Lesson(
     id: 'negative-space',

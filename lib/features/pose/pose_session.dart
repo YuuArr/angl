@@ -37,6 +37,25 @@ class PoseSession extends ChangeNotifier {
   /// Contoh pose dicerminkan, untuk melakukannya dengan sisi tubuh lain.
   bool mirrored = false;
 
+  /// Setiap frame kamera juga diberikan ke sini (deteksi objek dan
+  /// ketajaman), termasuk saat deteksi pose dimatikan.
+  void Function(CameraImage image, CameraDescription camera)? onFrame;
+
+  bool _poseEnabled = true;
+
+  /// Deteksi pose bisa dimatikan sementara stream kamera tetap berjalan.
+  bool get poseEnabled => _poseEnabled;
+  set poseEnabled(bool value) {
+    if (value == _poseEnabled) return;
+    _poseEnabled = value;
+    if (!value) {
+      live = null;
+      eyes = null;
+      match = null;
+      _notify();
+    }
+  }
+
   Skeleton? live;
 
   /// Titik tengah mata dalam piksel gambar tegak, untuk titik arah.
@@ -98,7 +117,9 @@ class PoseSession extends ChangeNotifier {
 
   Future<void> _onImage(CameraImage image) async {
     final controller = _controller;
-    if (_busy || controller == null) return;
+    if (controller == null) return;
+    onFrame?.call(image, controller.description);
+    if (_busy || !_poseEnabled) return;
     _busy = true;
     try {
       final description = controller.description;

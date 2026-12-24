@@ -3,9 +3,12 @@ import 'dart:math';
 
 import 'package:angl/features/about/about_sheet.dart';
 import 'package:angl/features/aim/aim_controller.dart';
+import 'package:angl/features/aim/object_picker.dart';
+import 'package:angl/features/aim/object_session.dart';
 import 'package:angl/features/aim/aim_overlay.dart';
 import 'package:angl/features/analysis/analysis_client.dart';
 import 'package:angl/features/analysis/analysis_screen.dart';
+import 'package:angl/features/camera/blur_warning_pill.dart';
 import 'package:angl/features/camera/camera_controls.dart';
 import 'package:angl/features/history/history_location.dart';
 import 'package:angl/features/history/history_screen.dart';
@@ -23,6 +26,7 @@ import 'package:angl/features/spots/spots_screen.dart';
 import 'package:angl/features/camera/camera_mode.dart';
 import 'package:angl/features/camera/error_view.dart';
 import 'package:angl/features/camera/photo_capture.dart';
+import 'package:angl/features/camera/sharpness.dart';
 import 'package:angl/features/composition/grid_overlay.dart';
 import 'package:angl/features/composition/grid_type.dart';
 import 'package:angl/features/horizon/horizon_level.dart';
@@ -89,7 +93,22 @@ class _CameraScreenState extends State<CameraScreen>
   /// Titik arah: deteksi wajah ikut berjalan di semua mode.
   bool _aimOn = true;
 
-  bool get _detecting => _mode.usesPose || _aimOn;
+  /// Stream kamera selalu berjalan selama kamera terbuka, untuk peringatan
+  /// blur. Deteksi pose hanya bila mode atau titik arah memerlukannya.
+  bool get _poseWanted => _mode.usesPose || _aimOn;
+
+  late final ObjectSession _objects = ObjectSession(onResult: _onObjects);
+  final ObjectPicker _picker = ObjectPicker();
+  final BlurMonitor _blur = BlurMonitor();
+  BlurWarning _blurWarning = BlurWarning.none;
+  StreamSubscription<GyroscopeEvent>? _shakeSub;
+
+  /// Putaran HP terbesar (rad/s) sejak frame terakhir diukur.
+  double _shake = 0;
+  int _frame = 0;
+
+  /// Ketajaman diukur setiap sekian frame supaya ringan.
+  static const int _sharpnessEvery = 3;
 
   @override
   void initState() {
@@ -99,6 +118,9 @@ class _CameraScreenState extends State<CameraScreen>
       ..addListener(_coachPose)
       ..addListener(_feedAim);
     _aim.addListener(_feedTutorial);
+    _pose.onFrame = _onFrame;
+    _shakeSub = gyroscopeEventStream(samplingPeriod: SensorInterval.uiInterval)
+        .listen(_onShake, onError: (Object _) {});
     unawaited(_voice.init());
     unawaited(_start());
   }
@@ -112,7 +134,11 @@ class _CameraScreenState extends State<CameraScreen>
     _pose
       ..removeListener(_coachPose)
       ..removeListener(_feedAim);
-    _pose.dispose();
+    _pose
+      ..onFrame = null
+      ..dispose();
+    _objects.close();
+    unawaited(_shakeSub?.cancel());
     unawaited(_gyroSub?.cancel());
     unawaited(_accelSub?.cancel());
     _aim
@@ -189,7 +215,8 @@ class _CameraScreenState extends State<CameraScreen>
       }
       setState(() => _controller = controller);
       _syncAim();
-      if (_detecting) await _pose.start(controller);
+      _pose.poseEnabled = _poseWanted;
+      await _pose.start(controller);
       return;
     }
     _setError(
@@ -229,14 +256,52 @@ class _CameraScreenState extends State<CameraScreen>
   }
 
   /// Menyalakan atau mematikan deteksi pose sesuai mode dan titik arah.
+  /// Stream kamera tetap berjalan untuk peringatan blur.
   Future<void> _syncDetection() async {
+    _pose.poseEnabled = _poseWanted;
     final controller = _controller;
     if (controller == null) return;
-    if (_detecting) {
-      await _pose.start(controller);
-    } else {
-      await _pose.stop();
+    await _pose.start(controller);
+  }
+
+  void _onShake(GyroscopeEvent e) {
+    final speed = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
+    if (speed > _shake) _shake = speed;
+  }
+
+  void _onFrame(CameraImage image, CameraDescription camera) {
+    unawaited(_objects.process(image, camera));
+    if (_frame++ % _sharpnessEvery != 0) return;
+    _blur.feed(
+      sharpness: _frameSharpness(image),
+      shake: _shake,
+      now: DateTime.now(),
+    );
+    _shake = 0;
+    final warning = _blur.warning;
+    if (warning != _blurWarning && mounted) {
+      setState(() => _blurWarning = warning);
     }
+  }
+
+  /// Ketajaman dari kanal terang frame NV21 (plane pertama, baris Y).
+  static double? _frameSharpness(CameraImage image) {
+    if (image.planes.isEmpty || image.format.group != ImageFormatGroup.nv21) {
+      return null;
+    }
+    final plane = image.planes.first;
+    return sharpnessOf(
+      plane.bytes,
+      width: image.width,
+      height: image.height,
+      rowStride: plane.bytesPerRow,
+      step: 6,
+    );
+  }
+
+  void _onObjects(List<ObjectBox> boxes) {
+    _picker.feed(boxes);
+    _aim.updateDetected(_picker.center, label: _picker.label);
   }
 
   void _toggleAim() {
@@ -255,6 +320,11 @@ class _CameraScreenState extends State<CameraScreen>
   /// gerak hanya saat titik arah pemandangan dipakai.
   void _syncAim() {
     final scene = _aimOn && _mode == CameraMode.composition && !_frontCamera;
+    _objects.enabled = scene;
+    if (!scene) {
+      _picker.feed(const []);
+      _aim.updateDetected(null);
+    }
     _aim.setContext(
       scene: _mode == CameraMode.composition,
       frontCamera: _frontCamera,
@@ -463,7 +533,7 @@ class _CameraScreenState extends State<CameraScreen>
       _toast('Gagal memotret (${e.code}).');
     } finally {
       if (mounted) setState(() => _busy = false);
-      if (resumePose && _detecting && _controller == controller) {
+      if (resumePose && _controller == controller) {
         await _pose.start(controller);
       }
     }
@@ -506,7 +576,7 @@ class _CameraScreenState extends State<CameraScreen>
       return 'Foto gagal disimpan: ${e.type.message}';
     } finally {
       if (mounted) setState(() => _busy = false);
-      if (resumePose && _detecting && _controller == controller) {
+      if (resumePose && _controller == controller) {
         await _pose.start(controller);
       }
     }
@@ -680,6 +750,14 @@ class _CameraScreenState extends State<CameraScreen>
             error: _mode.usesPose ? null : () => _pose.error,
           ),
         if (_mode == CameraMode.self) SelfStatusOverlay(controller: _self),
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: 64,
+          child: IgnorePointer(
+            child: Center(child: BlurWarningPill(warning: _blurWarning)),
+          ),
+        ),
         if (_tutorial case final tutorial?)
           Positioned(
             top: 10,

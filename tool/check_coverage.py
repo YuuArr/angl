@@ -12,6 +12,7 @@ from pathlib import Path
 
 DEVICE_ONLY = {
     "lib/features/pose/pose_session.dart",
+    "lib/features/aim/object_session.dart",
     "lib/features/pose/camera_image_input.dart",
     "lib/features/pose/pose_overlay.dart",
 }

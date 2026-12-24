@@ -64,3 +64,13 @@ double horizonTargetFor(double horizonY, {double? previous}) {
   if (previous == 1 / 3 && horizonY < 0.5 + margin) return previous!;
   return horizonY < 0.5 ? 1 / 3 : 2 / 3;
 }
+
+/// Titik potong rule of thirds untuk objek yang bergerak, dengan aturan
+/// tidak-mudah-pindah yang sama dengan horizon di tiap sumbu.
+math.Point<double> thirdsTargetFor(
+  math.Point<double> p, {
+  math.Point<double>? previous,
+}) => math.Point(
+  horizonTargetFor(p.x, previous: previous?.x),
+  horizonTargetFor(p.y, previous: previous?.y),
+);
