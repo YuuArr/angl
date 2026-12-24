@@ -10,7 +10,9 @@ import 'package:angl/features/history/history_location.dart';
 import 'package:angl/features/history/history_screen.dart';
 import 'package:angl/features/history/history_store.dart';
 import 'package:angl/features/learn/learn_view.dart';
+import 'package:angl/features/learn/evidence.dart';
 import 'package:angl/features/learn/lessons.dart';
+import 'package:angl/features/learn/sources_page.dart';
 import 'package:angl/features/tutorial/tutorial.dart';
 import 'package:angl/features/tutorial/tutorial_card.dart';
 import 'package:angl/features/tutorial/tutorial_controller.dart';
@@ -528,6 +530,10 @@ class _CameraScreenState extends State<CameraScreen>
               Text(_grid.label, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 8),
               Text(_grid.tip),
+              if (gridEvidence[_grid] case final evidence?) ...[
+                const SizedBox(height: 12),
+                EvidenceNote(evidence: evidence),
+              ],
             ],
           ),
         ),

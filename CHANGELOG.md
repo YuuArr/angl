@@ -1,5 +1,32 @@
 # Catatan Rilis
 
+## [1.5.0] - 2026-12-24
+
+### Baru
+- Setiap materi belajar, garis bantu, dan contoh pose kini diberi label
+  tingkat bukti: "Didukung riset", "Bukti campuran", atau "Tradisi
+  fotografi", dengan catatan singkat tentang apa kata riset
+- Halaman "Sumber & riset" berisi arti tiap label dan daftar pustaka
+  bernomor (17 sumber: jurnal, makalah konferensi, dan tinjauan riset)
+  dengan ringkasan temuan dan tautan DOI. Buka dari tombol di halaman
+  Belajar foto atau dari "Lihat sumber" di tiap materi
+
+### Diubah
+- Klaim yang tidak didukung riset dikoreksi:
+  - Rule of thirds: tidak lagi disebut membuat foto "lebih hidup". Riset
+    menemukan aturan ini jarang dipakai di foto berkualitas, dan objek
+    tunggal di tengah juga disukai
+  - Jumlah ganjil: eksperimen besar tidak menemukan bukti bahwa ganjil
+    lebih disukai
+  - Golden ratio: tidak lagi disebut "lebih seimbang dan alami"
+  - Harmoni warna: warna bertetangga paling harmonis menurut riset;
+    warna berseberangan memberi kontras, belum tentu harmonis
+  - Pose: "terlihat ramping" dan "lipat tangan terlihat percaya diri"
+    diganti dengan penjelasan yang sesuai riset postur
+- Analisis AI tidak lagi mengurangi skor karena objek di tengah, dan
+  menyebut rule of thirds, golden ratio, serta jumlah ganjil hanya
+  sebagai variasi
+
 ## [1.4.1] - 2026-12-24
 
 ### Diperbaiki

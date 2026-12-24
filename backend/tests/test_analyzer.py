@@ -39,3 +39,11 @@ def test_prompt_matches_the_mode():
     assert "pemandangan" in build_prompt("landscape")
     assert "potret" in build_prompt("portrait")
     assert "Bahasa Indonesia" in build_prompt("portrait")
+
+
+def test_prompt_does_not_treat_weakly_supported_rules_as_requirements():
+    for mode in ("landscape", "portrait"):
+        prompt = build_prompt(mode)
+        assert "jumlah orang ganjil" not in prompt
+        assert "objek di tengah" in prompt
+        assert "golden ratio" in prompt

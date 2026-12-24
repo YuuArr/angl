@@ -1,3 +1,5 @@
+import 'package:angl/features/learn/evidence.dart';
+import 'package:angl/features/learn/sources_page.dart';
 import 'package:angl/features/pose/pose_session.dart';
 import 'package:angl/features/pose/pose_templates.dart';
 import 'package:material_ui/material_ui.dart';
@@ -89,6 +91,10 @@ class PosePanel extends StatelessWidget {
             Text(t.name, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(t.tip),
+            if (poseEvidence[t.id] case final evidence?) ...[
+              const SizedBox(height: 12),
+              EvidenceNote(evidence: evidence),
+            ],
             const SizedBox(height: 12),
             Text(
               'Ikuti bayangan putih. Kiri dan kanan pada saran mengikuti '

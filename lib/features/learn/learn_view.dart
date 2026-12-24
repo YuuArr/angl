@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:angl/features/learn/evidence.dart';
 import 'package:angl/features/learn/lessons.dart';
+import 'package:angl/features/learn/sources_page.dart';
 import 'package:angl/features/tutorial/tutorials.dart';
 import 'package:angl/ui/app_theme.dart';
 import 'package:angl/ui/glass.dart';
@@ -44,6 +48,7 @@ class LessonBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final help = lesson.anglHelp;
+    final evidence = lessonEvidence[lesson.id];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -53,6 +58,10 @@ class LessonBody extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(lesson.why, style: text.bodyLarge?.copyWith(height: 1.5)),
+        if (evidence != null) ...[
+          const SizedBox(height: 14),
+          EvidenceNote(evidence: evidence),
+        ],
         const SizedBox(height: 24),
         Text(
           'LATIHAN',
@@ -151,7 +160,27 @@ class _LearnViewState extends State<LearnView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SunsetText('Belajar foto', style: text.headlineMedium),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SunsetText(
+                        'Belajar foto',
+                        style: text.headlineMedium,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => unawaited(
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const SourcesPage(),
+                          ),
+                        ),
+                      ),
+                      icon: const Icon(Icons.science, size: 18),
+                      label: const Text('Sumber & riset'),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 6),
                 Text(
                   '${lessons.length} aturan fotografi, masing-masing dengan '

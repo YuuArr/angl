@@ -60,6 +60,9 @@ menilai hasilnya dengan AI.
   tutorial langsung di kamera: kartu langkah dengan animasi contoh, cek
   otomatis (HP lurus, objek atau horizon pas di titik sepertiga), lalu
   ambil foto dan nilai dengan AI
+- Setiap materi, garis bantu, dan pose diberi label tingkat bukti
+  (didukung riset, bukti campuran, atau tradisi fotografi) dengan daftar
+  pustaka di halaman "Sumber & riset"
 
 **Versi web**: analisis foto dari unggahan, spot Bandung, dan materi belajar.
 

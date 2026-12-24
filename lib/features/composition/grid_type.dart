@@ -9,7 +9,8 @@ enum GridType {
   goldenRatio(
     'Golden ratio',
     'Mirip rule of thirds, tapi garisnya lebih ke tengah (0,382 dan 0,618). '
-        'Hasilnya terasa lebih seimbang dan alami.',
+        'Riset belum membuktikan proporsi ini lebih indah, jadi pakai '
+        'sebagai variasi.',
   ),
   diagonal(
     'Diagonal',

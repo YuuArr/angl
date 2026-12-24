@@ -80,7 +80,8 @@ final List<PoseTemplate> poseTemplates = [
     name: 'Tangan di pinggang',
     tip:
         'Kedua tangan di pinggang, siku keluar, kaki selebar bahu. '
-        'Celah antara lengan dan badan membuat tubuh terlihat lebih ramping.',
+        'Celah antara lengan dan badan memperjelas bentuk tubuh, dan '
+        'postur terbuka seperti ini terlihat percaya diri.',
     skeleton: _body({..._leftHandOnHip, ..._rightHandOnHip, ..._legsApart}),
   ),
   PoseTemplate(
@@ -116,7 +117,8 @@ final List<PoseTemplate> poseTemplates = [
     name: 'Lipat tangan',
     tip:
         'Lipat tangan di depan dada dan berdiri tegak. '
-        'Terlihat percaya diri, cocok untuk foto profil.',
+        'Cocok untuk kesan serius di foto profil. Untuk kesan ramah, pilih '
+        'pose yang lebih terbuka.',
     skeleton: _body({
       Joint.leftElbow: const Point(64, 40),
       Joint.leftWrist: const Point(42, 37),
@@ -133,7 +135,8 @@ final List<PoseTemplate> poseTemplates = [
     name: 'Jalan candid',
     tip:
         'Melangkah pelan ke arah kamera seolah tidak sadar difoto. '
-        'Ambil beberapa jepretan, pilih langkah yang paling luwes.',
+        'Ambil beberapa jepretan, pilih langkah yang paling luwes. Senyum '
+        'spontan yang sampai ke mata terlihat lebih tulus.',
     skeleton: _body({
       Joint.leftElbow: const Point(68, 35),
       Joint.leftWrist: const Point(73, 47),

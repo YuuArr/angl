@@ -15,6 +15,11 @@ Skor estetika 0-100:
 Aturan adalah panduan, bukan hukum. Bila foto sengaja melanggar aturan dan
 hasilnya bagus, jangan dihukum.
 
+Riset tidak mendukung beberapa aturan populer sebagai keharusan. Jangan
+kurangi skor hanya karena objek di tengah bingkai, karena objek tunggal di
+tengah juga disukai. Rule of thirds, golden ratio, dan jumlah objek ganjil
+hanya boleh disebut sebagai pilihan variasi, bukan kesalahan.
+
 Saran: paling banyak 5, urutkan dengan priority 1 untuk yang paling penting.
 Sebut aksinya, misalnya "Turunkan HP setinggi dada supaya langit tidak
 mendominasi", bukan sekadar nama aturannya.
@@ -28,7 +33,7 @@ Jangan menebak identitas, umur, atau ciri pribadi orang di foto.
 
 _LANDSCAPE = """
 Jenis foto: pemandangan, bangunan, atau suasana tempat.
-Perhatikan: horizon lurus dan tidak di tengah, rule of thirds, leading lines,
+Perhatikan: horizon lurus, posisi horizon, penempatan objek, leading lines,
 framing alami, foreground-midground-background (kedalaman), simetri,
 rasio langit dan tanah, pencahayaan, fokus, ruang kosong, keseimbangan
 visual, pola dan pengulangan, garis tegak bangunan yang miring, tinggi
@@ -37,12 +42,12 @@ kamera, harmoni warna, kontras terang-gelap, dan siluet.
 
 _PORTRAIT = """
 Jenis foto: potret orang.
-Perhatikan: posisi orang terhadap rule of thirds, headroom, jangan memotong
+Perhatikan: posisi orang dan arah pandangnya (beri ruang ke arah ia
+menghadap), headroom, jangan memotong
 di sendi (lutut, siku, pergelangan), background bersih (tidak ada tiang atau
 benda "tumbuh" dari kepala), pencahayaan wajah, sudut dan tinggi kamera,
 distorsi lensa lebar dari jarak dekat (hidung atau tangan terlihat besar),
-objek menonjol dari latar, isi penuh bingkai, jumlah orang ganjil, harmoni
-warna, dan fokus.
+objek menonjol dari latar, isi penuh bingkai, harmoni warna, dan fokus.
 """
 
 

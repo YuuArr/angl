@@ -54,9 +54,11 @@ const List<Lesson> lessons = [
     rule: PhotoRule.ruleOfThirds,
     title: 'Rule of thirds',
     why:
-        'Mata manusia cenderung bosan bila objek tepat di tengah. Membagi '
-        'bingkai menjadi 3×3 dan meletakkan objek di garis atau titik '
-        'potongnya membuat foto terasa lebih hidup dan seimbang.',
+        'Membagi bingkai menjadi 3×3 adalah cara sederhana untuk berlatih '
+        'menata objek dengan sengaja, bukan asal di tengah. Objek di titik '
+        'potong menyisakan ruang untuk latar atau arah pandang. Tapi riset '
+        'menemukan objek tunggal di tengah juga disukai, jadi pilih sesuai '
+        'fotonya.',
     practice: [
       'Nyalakan garis Rule of thirds.',
       'Letakkan objek utama di salah satu dari empat titik potong.',
@@ -85,8 +87,8 @@ const List<Lesson> lessons = [
     rule: PhotoRule.horizon,
     title: 'Horizon lurus',
     why:
-        'Horizon yang miring sedikit saja langsung terasa salah, karena kita '
-        'terbiasa melihat permukaan air dan tanah yang datar.',
+        'Horizon yang miring sedikit saja mudah terlihat, karena mata kita '
+        'lebih peka terhadap garis datar dan tegak daripada garis miring.',
     practice: [
       'Nyalakan indikator horizon, tunggu sampai tertulis "Lurus".',
       'Jangan taruh horizon tepat di tengah, kecuali untuk pantulan simetris.',
@@ -278,9 +280,10 @@ const List<Lesson> lessons = [
     rule: PhotoRule.ruleOfOdds,
     title: 'Jumlah ganjil',
     why:
-        'Tiga atau lima objek terasa lebih alami daripada dua atau empat. '
-        'Dengan jumlah ganjil, selalu ada satu objek di tengah yang menjadi '
-        'pusat perhatian.',
+        'Fotografer sering menyarankan tiga atau lima objek, karena satu '
+        'objek bisa menjadi pusat di tengah. Namun eksperimen besar belum '
+        'menemukan bukti bahwa jumlah ganjil memang lebih disukai. Yang '
+        'lebih penting: susunannya rapi dan objek tidak berdempet.',
     practice: [
       'Untuk foto bersama, susun 3 orang: satu di tengah sedikit ke depan.',
       'Untuk benda (cangkir, buah, bunga), ambil 3 dan atur membentuk '
@@ -324,8 +327,10 @@ const List<Lesson> lessons = [
     title: 'Tinggi kamera',
     why:
         'Tinggi kamera mengubah kesan. Sejajar mata terasa netral. Dari '
-        'bawah (low angle) membuat objek terlihat besar dan gagah. Dari atas '
-        '(high angle) membuat objek terlihat kecil.',
+        'bawah (low angle) objek terlihat lebih besar, dari atas (high '
+        'angle) terlihat lebih kecil. Riset iklan menemukan benda yang '
+        'dipotret dari bawah atau sejajar mata dinilai lebih positif, walau '
+        'sebagian temuannya gagal diulang.',
     practice: [
       'Untuk potret biasa, pegang HP setinggi mata atau dada orangnya.',
       'Untuk anak kecil atau hewan, jongkok sampai sejajar mata mereka.',
@@ -340,7 +345,9 @@ const List<Lesson> lessons = [
     why:
         'Lensa lebar (0,6× atau 1×) dari jarak dekat membuat bagian yang '
         'paling dekat ke kamera terlihat besar, misalnya hidung atau tangan. '
-        'Mundur dan pakai zoom 2× atau 3× membuat wajah lebih proporsional.',
+        'Riset mengukur foto dari jarak 30 cm membuat pangkal hidung tampak '
+        'sekitar 30% lebih lebar. Mundur dan pakai zoom 2× atau 3× membuat '
+        'wajah lebih proporsional.',
     practice: [
       'Untuk potret, mundur 2–3 langkah lalu pakai kamera 2× atau 3×.',
       'Jauhkan wajah orang dari tepi foto, karena distorsi paling kuat di '
@@ -371,9 +378,10 @@ const List<Lesson> lessons = [
     rule: PhotoRule.colorHarmony,
     title: 'Harmoni warna',
     why:
-        'Warna yang serasi membuat foto terasa utuh. Warna berseberangan '
-        '(biru dengan oranye, hijau dengan merah) saling menonjolkan. Warna '
-        'bertetangga (kuning, oranye, merah) terasa tenang.',
+        'Riset menemukan pasangan warna yang mirip atau bertetangga '
+        '(kuning, oranye, merah) dinilai paling harmonis. Warna '
+        'berseberangan (biru dengan oranye) memberi kontras kuat yang '
+        'membuat objek menonjol, tapi belum tentu terasa harmonis.',
     practice: [
       'Cari satu warna utama dan maksimal dua warna pendukung.',
       'Untuk potret, pilih baju yang kontras dengan latar.',
@@ -386,7 +394,7 @@ const List<Lesson> lessons = [
     rule: PhotoRule.tonalContrast,
     title: 'Kontras terang-gelap',
     why:
-        'Mata selalu tertarik ke bagian paling terang dan paling kontras. '
+        'Mata cenderung tertarik ke bagian paling terang dan paling kontras. '
         'Objek terang di latar gelap (atau sebaliknya) langsung menjadi pusat '
         'perhatian.',
     practice: [
