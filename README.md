@@ -12,8 +12,6 @@ orang lain, memotret diri sendiri dengan tripod, maupun memotret pemandangan.
 - **Catatan rilis:** [CHANGELOG.md](CHANGELOG.md)
 
 **Dibuat oleh Yudis Jalu Wicaksono** ([GitHub](https://github.com/YuuArr)).
-Dikembangkan dengan bantuan Claude (AI). Ide, desain produk, pengujian di
-perangkat, dan keputusan akhir oleh Yudis Jalu Wicaksono.
 
 | Analisis AI (web) | Spot foto Bandung | Belajar foto |
 |---|---|---|

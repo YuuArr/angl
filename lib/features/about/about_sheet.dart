@@ -42,8 +42,6 @@ class AboutSheet extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(appAuthor, style: text.titleLarge),
-          const SizedBox(height: 12),
-          Text(aiCredit, textAlign: TextAlign.center, style: text.bodySmall),
           const SizedBox(height: 20),
           Wrap(
             alignment: WrapAlignment.center,

@@ -10,9 +10,7 @@ void main() {
     expect(appAuthor, 'Yudis Jalu Wicaksono');
   });
 
-  testWidgets('about sheet credits the author and the AI assistance', (
-    tester,
-  ) async {
+  testWidgets('about sheet credits the author', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: anglTheme(),
@@ -21,7 +19,7 @@ void main() {
     );
 
     expect(find.text(appAuthor), findsOneWidget);
-    expect(find.textContaining('Claude'), findsOneWidget);
+    expect(find.textContaining('Claude'), findsNothing);
     expect(find.text('Profil GitHub'), findsOneWidget);
   });
 

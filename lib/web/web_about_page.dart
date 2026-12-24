@@ -99,8 +99,6 @@ class WebAboutPage extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(appAuthor, style: text.titleLarge),
-        const SizedBox(height: 6),
-        Text(aiCredit, style: text.bodySmall),
         const SizedBox(height: 24),
         Text(
           'Foto yang dianalisis diperkecil dan dibuang metadatanya, lalu '
